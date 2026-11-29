@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, signal, computed, effect, ChangeDetectionStrategy, PLATFORM_ID, afterNextRender, Injector, NgZone } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, computed, effect, untracked, ChangeDetectionStrategy, PLATFORM_ID, afterNextRender, Injector, NgZone } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { StatusPedido, Pedido } from '../../services/pedido.service';
 import { useLobbyPedidos } from './composables/use-lobby-pedidos';
@@ -7,6 +7,8 @@ import { OrderListComponent } from './components/order-list/order-list.component
 import { LobbyHeaderComponent } from './components/header/header.component';
 import { LobbyTickerComponent } from './components/lobby-ticker/lobby-ticker.component';
 import { LobbyInterludeComponent } from './components/lobby-interlude/lobby-interlude.component';
+import { LobbyProntoCelebracaoComponent } from './components/lobby-pronto-celebracao/lobby-pronto-celebracao.component';
+import { useCelebracaoPronto } from './composables/use-celebracao-pronto';
 import { ConfigAnimacaoModalComponent, ConfigAnimacao } from './components/config-animacao-modal/config-animacao-modal.component';
 import { ConfigAnimacaoService } from '../../services/config-animacao.service';
 import { AuthService } from '../../services/auth.service';
@@ -27,6 +29,7 @@ import {
     CommonModule,
     LobbyHeaderComponent,
     LobbyInterludeComponent,
+    LobbyProntoCelebracaoComponent,
     OrderListComponent,
     LobbyTickerComponent,
     ConfigAnimacaoModalComponent,
@@ -47,6 +50,7 @@ export class LobbyPedidosComponent implements OnInit, OnDestroy {
 
   readonly lobbyPedidos = useLobbyPedidos();
   readonly animations = useAnimations();
+  readonly celebracao = useCelebracaoPronto();
 
   readonly mostrarInterludio = computed(() => this.animations.mostrarInterludio());
   readonly mostrarConfigModal = signal<boolean>(false);
@@ -85,6 +89,13 @@ export class LobbyPedidosComponent implements OnInit, OnDestroy {
 
       if (pedidosAtuais.length !== pedidosAnt.length ||
         pedidosAtuais.some((p, i) => p.id !== pedidosAnt[i]?.id || p.status !== pedidosAnt[i]?.status)) {
+        // Celebra só quem saiu de PREPARANDO para PRONTO neste painel (1ª carga não tem anterior).
+        const statusAnterior = new Map(pedidosAnt.map(p => [p.id, p.status]));
+        const prontos = untracked(this.pedidosDoPiso).filter(
+          p => p.status === StatusPedido.PRONTO && statusAnterior.get(p.id) === StatusPedido.PREPARANDO
+        );
+        if (prontos.length) untracked(() => this.celebracao.celebrar(prontos));
+
         this.pedidosAnteriores.set([...pedidosAtuais]);
       }
     }, { allowSignalWrites: true });
@@ -189,6 +200,7 @@ export class LobbyPedidosComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    this.celebracao.parar();
     if (this.pollingInterval) {
       clearInterval(this.pollingInterval);
     }
@@ -318,7 +330,8 @@ export class LobbyPedidosComponent implements OnInit, OnDestroy {
             return;
           }
 
-          if (this.animations.mostrarInterludio()) {
+          // Não cobre a celebração de pedido pronto; o interlúdio fica para o próximo ciclo.
+          if (this.animations.mostrarInterludio() || this.celebracao.ativo()) {
             return;
           }
 

@@ -19,11 +19,17 @@
   flex-direction: column;
   overflow: hidden;
   position: relative;
+  transition: filter 0.5s ease;
 }
 
 .lobby-tv--interludio {
   filter: blur(2px);
   pointer-events: none;
+}
+
+/* Painel recua enquanto a celebração "lanche pronto" está no ar. */
+.lobby-tv--celebrando {
+  filter: blur(7px) saturate(0.85) brightness(0.92);
 }
 
 .lobby-tv__glow {

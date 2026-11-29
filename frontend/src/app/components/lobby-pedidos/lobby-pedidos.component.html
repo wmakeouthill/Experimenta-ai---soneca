@@ -11,6 +11,7 @@
   class="lobby-tv"
   [attr.data-lobby-tema]="tema()"
   [class.lobby-tv--interludio]="mostrarInterludio()"
+  [class.lobby-tv--celebrando]="celebracao.fase() === 'on'"
 >
   <div class="lobby-tv__glow lobby-tv__glow--a" aria-hidden="true"></div>
   <div class="lobby-tv__glow lobby-tv__glow--b" aria-hidden="true"></div>
@@ -54,6 +55,17 @@
 
   <app-lobby-ticker [texto]="tickerTexto()" />
 </div>
+
+@if (celebracao.ativo()) {
+  <app-lobby-pronto-celebracao
+    [pedidos]="celebracao.estado().pedidos"
+    [saindo]="celebracao.fase() === 'saindo'"
+    [progresso]="celebracao.progresso()"
+    [salva]="celebracao.salva()"
+    [bonusTexto]="celebracao.estado().bonusTexto"
+    [tema]="tema()"
+  />
+}
 
 <app-config-animacao-modal
   [aberto]="mostrarConfigModal()"

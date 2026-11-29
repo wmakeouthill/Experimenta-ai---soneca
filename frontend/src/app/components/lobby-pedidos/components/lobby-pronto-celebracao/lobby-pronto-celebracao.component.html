@@ -1,0 +1,146 @@
+<div class="fundo" aria-hidden="true"></div>
+
+<div class="chuva" aria-hidden="true">
+  @for (c of chuva; track $index) {
+    <span
+      [class]="c.classe"
+      [style.left.%]="c.left"
+      [style.animation-delay.s]="c.delay"
+      [style.animation-duration.s]="c.dur"
+      ><i [class]="c.peca" [style.animation-duration.s]="c.flip"></i
+    ></span>
+  }
+</div>
+
+<div [class]="'conteudo m-' + modo()">
+  <div class="lanche" aria-hidden="true">
+    <div class="lanche-centro">
+      <span class="raios"></span>
+      <span class="flash"></span>
+      <span class="anel"></span>
+      <span class="anel anel-2"></span>
+    </div>
+    <svg class="burger" viewBox="0 0 260 220">
+      <defs>
+        <linearGradient id="lp-pao-topo" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f7c862" />
+          <stop offset="1" stop-color="#e2852b" />
+        </linearGradient>
+        <linearGradient id="lp-pao-base" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#eea04a" />
+          <stop offset="1" stop-color="#c8701f" />
+        </linearGradient>
+      </defs>
+      <g class="camada c1">
+        <path d="M32 170 H228 V178 C228 190 218 198 206 198 H54 C42 198 32 190 32 178 Z" fill="url(#lp-pao-base)" />
+        <path d="M44 172 H216" stroke="rgba(255,255,255,.28)" stroke-width="3" stroke-linecap="round" />
+      </g>
+      <g class="camada c2">
+        <rect x="24" y="146" width="212" height="26" rx="13" fill="#5a2e14" />
+        <path d="M60 157 h30 M118 162 h34 M178 156 h28" stroke="#7a4020" stroke-width="4" stroke-linecap="round" />
+      </g>
+      <g class="camada c3">
+        <path
+          d="M30 138 H230 L214 150 L206 166 L196 150 L150 150 L140 164 L130 150 L84 150 L74 162 L64 150 L46 150 Z"
+          fill="#ffd23f"
+        />
+      </g>
+      <g class="camada c4">
+        <rect x="40" y="124" width="180" height="16" rx="8" fill="#e8553a" />
+        <ellipse cx="86" cy="131" rx="10" ry="3.5" fill="#ff8466" />
+        <ellipse cx="150" cy="131" rx="12" ry="3.5" fill="#ff8466" />
+      </g>
+      <g class="camada c5">
+        <path
+          d="M20 124 C30 110 42 132 56 120 C70 108 82 132 98 120 C112 108 124 132 140 120 C154 108 166 132 182 120 C196 108 208 132 222 120 C232 112 242 118 240 126 L238 130 H22 Z"
+          fill="#35d07f"
+        />
+        <path d="M24 128 H236" stroke="#1fa971" stroke-width="4" stroke-linecap="round" />
+      </g>
+      <g class="camada c6">
+        <path
+          d="M30 104 C30 52 78 26 130 26 C182 26 230 52 230 104 C230 110 226 114 220 114 H40 C34 114 30 110 30 104 Z"
+          fill="url(#lp-pao-topo)"
+        />
+        <path d="M70 62 C86 46 106 40 126 40" stroke="rgba(255,255,255,.45)" stroke-width="8" stroke-linecap="round" fill="none" />
+        <ellipse cx="96" cy="74" rx="6" ry="3" transform="rotate(-25 96 74)" fill="#fff1d0" />
+        <ellipse cx="130" cy="58" rx="6" ry="3" fill="#fff1d0" />
+        <ellipse cx="164" cy="72" rx="6" ry="3" transform="rotate(25 164 72)" fill="#fff1d0" />
+        <ellipse cx="116" cy="92" rx="6" ry="3" transform="rotate(10 116 92)" fill="#fff1d0" />
+        <ellipse cx="150" cy="94" rx="6" ry="3" transform="rotate(-12 150 94)" fill="#fff1d0" />
+        <ellipse cx="190" cy="94" rx="6" ry="3" transform="rotate(30 190 94)" fill="#fff1d0" />
+        <ellipse cx="72" cy="96" rx="6" ry="3" transform="rotate(-30 72 96)" fill="#fff1d0" />
+      </g>
+      <g class="vapor">
+        <path d="M100 14 C92 4 108 -6 100 -18" />
+        <path d="M130 10 C122 0 138 -10 130 -24" />
+        <path d="M160 14 C152 4 168 -6 160 -18" />
+      </g>
+    </svg>
+    <span class="sombra"></span>
+  </div>
+
+  <div class="eyebrow">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <path d="M7.5 12.5l3 3 6-6.5" />
+    </svg>
+    <span>{{ eyebrow() }}</span>
+  </div>
+
+  <ul class="nomes" aria-live="polite" aria-label="Pedidos prontos">
+    @for (p of visiveis(); track p.id) {
+      <li class="chip" [style.animation-delay.s]="p.atraso">
+        <span class="chip-brilho" aria-hidden="true">
+          <span class="chip-luz" [style.animation-delay.s]="p.brilho"></span>
+        </span>
+        <span class="chip-num-wrap">
+          <span class="spk-w" aria-hidden="true">
+            @for (f of faiscas; track f) {
+              <span class="spk" [style.animation-delay.s]="p.faisca"></span>
+            }
+          </span>
+          <span class="chip-num">{{ p.numero }}</span>
+        </span>
+        <span class="chip-nome">{{ p.nome }}</span>
+      </li>
+    }
+    @if (maisN() > 0) {
+      <li class="chip chip-mais">+{{ maisN() }} pedidos prontos</li>
+    }
+  </ul>
+
+  <p class="sub">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M6 8h12l-1 12H7L6 8z" />
+      <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+    </svg>
+    <span>Retire no balcão</span>
+  </p>
+</div>
+
+<ng-container [ngTemplateOutlet]="canhoes" />
+
+<div class="barra-wrap" aria-hidden="true">
+  <div class="barra"><span class="barra-fill" [style.width.%]="progresso()"></span></div>
+</div>
+
+@for (seq of salvas(); track seq) {
+  <div class="salva" aria-hidden="true">
+    <ng-container [ngTemplateOutlet]="canhoes" />
+    <span class="bonus">{{ bonusTexto() }}</span>
+  </div>
+}
+
+<ng-template #canhoes>
+  <div class="canhao canhao-esq" aria-hidden="true">
+    @for (p of canhaoEsq; track $index) {
+      <span class="cn-w" [style.transform]="p.giro"><i [class]="p.classe" [style.animation-delay.s]="p.delay"></i></span>
+    }
+  </div>
+  <div class="canhao canhao-dir" aria-hidden="true">
+    @for (p of canhaoDir; track $index) {
+      <span class="cn-w" [style.transform]="p.giro"><i [class]="p.classe" [style.animation-delay.s]="p.delay"></i></span>
+    }
+  </div>
+</ng-template>
