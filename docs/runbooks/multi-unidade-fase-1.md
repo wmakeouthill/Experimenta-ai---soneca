@@ -131,8 +131,28 @@ Não desfaz a migração: a fase 1 é compatível com o código anterior, compat
 
 ## Registro
 
-- Ensaio: data, responsável, commit de produção e imagem da branch: **pendente**.
-- Contagens do ensaio antes e depois, por tabela: **pendente**.
-- Checklist §5.1, resultado de cada item e dump apagado: **pendente**.
+- Ensaio: 2026-11-30, local, executado pelo agente sob ordem do dono, com o dump da VPS guardado fora do repositório. Produção em `9dd4ffa`, imagem local `prod-9dd4ffa`. Branch em `b3fbc71`, imagem local `branch-b3fbc71`. Migrações 052–055 aplicadas (23 changesets, último `055-config-pagamento-por-unidade`), nenhum ERROR no log, health 200 em 26 s.
+- Contagens do ensaio, `total antes = total depois = apoteose` nas 18 tabelas:
+
+  | Tabela | Total | Tabela | Total |
+  |---|---|---|---|
+  | categorias | 11 | sessoes_trabalho | 52 |
+  | produtos | 69 | movimentacoes_caixa | 11 |
+  | adicionais | 13 | pagamentos | 0 |
+  | produtos_adicionais | 465 | configuracao_pagamento | 1 |
+  | itens_estoque | 3 | config_impressora | 1 |
+  | mesas | 6 | config_animacao | 1 |
+  | pedidos | 2071 | historico_conversas_chat | 0 |
+  | pedidos_pendentes_mesa | 0 | cliente_favoritos | 1 |
+  | contas_mesa | 0 | cliente_avaliacoes | 0 |
+
+- Checklist §5.1:
+  - Contagens DEPOIS: ok, iguais às de ANTES e todas da Apoteose.
+  - `GET /api/public/unidades`: ok, só Praça da Apoteose. `/login` via `ng serve` contra o backend do ensaio aparece sem campo de unidade.
+  - Token antigo sem relogar: ok, 34 rotas com 200 (pedidos, relatórios, cardápio, mesas, sessões, config). As únicas diferenças contra a produção já existiam antes da branch: `updatedAt` com a hora da consulta em pedidos e a ordem de `meiosPagamento`, que vem de um `HashSet`.
+  - Pedido de mesa pelo QR: ok, cardápio da Apoteose, pedido aceito no balcão com `unidade_id` da Apoteose. SSE de status sem parâmetro: ABERTA e ping.
+  - Rollback para `prod-9dd4ffa`: ok, health 200 e pedido de balcão 201 com `00000000-0000-0000-0000-000000000001`. Ao voltar para a branch, o Liquibase não reaplicou nenhum changeset.
+  - Suítes e caracterização: diff da pasta `caracterizacao` contra `c16c8cb` vazio. Frontend com karma 97/97 e `ng build` ok. Backend: `mvn test` inteiro em `b3fbc71` com BUILD SUCCESS, 258 testes, 0 falhas, 0 erros e 0 ignorados.
+  - Dump apagado em 2026-11-30, junto com os containers do ensaio.
 - Deploy: data, responsável, commit, backup, contagens antes e depois e resultado do smoke: **pendente**.
 - Rollback, se houver: motivo, horário e resultado: **pendente**.
