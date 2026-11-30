@@ -108,7 +108,8 @@ Pré-requisitos:
 
 - o Registro da fase 1 completo, sem incidente aberto;
 - o Ensaio da fase 2 registrado;
-- a suíte da 2C.3 Step 3 verde no commit que vai subir (`mvn test -Dskip.frontend.build=true` na raiz, BUILD SUCCESS).
+- a suíte da 2C.3 Step 3 verde no commit que vai subir (`mvn test -Dskip.frontend.build=true` na raiz, BUILD SUCCESS);
+- a imagem `ghcr.io/<organização>/snackbar-backend:<tag da fase 1>` existe no registry. Confira antes do deploy com `docker manifest inspect ghcr.io/<organização>/snackbar-backend:<tag da fase 1>`. Ela é o único alvo de rollback depois da 057.
 
 Janela: a Apoteose fechada. A Laureano ainda não abriu. A atualização reinicia o backend, e um pedido em voo pode falhar. A `057` só tira o `DEFAULT`. No MySQL 8 isso muda metadado e não reescreve tabela. A janela é a mesma da fase 1.
 

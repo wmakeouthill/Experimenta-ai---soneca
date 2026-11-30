@@ -89,7 +89,7 @@ gunzip -c "$DUMP" | docker exec -i ensaio-mysql sh -c 'exec mysql -uroot -p"$MYS
 
 ## Deploy
 
-Faça na janela de loja fechada: a atualização reinicia o backend e um pedido em voo pode falhar. O script exige árvore limpa e `HEAD` igual a `origin/main`; push e deploy dependem de ordens explícitas separadas. O Electron usa a URL de produção: o deploy web atualiza balcão e totem, sem novo build Electron.
+O `main` tem de estar em `fbcda23` (fase 1, sem 056/057). O merge não pode ser squash. A fase 2 entra depois, em outro merge e outro deploy, pelo runbook dela. A tag da imagem publicada nesse deploy (`fbcda23`) é a `<tag da fase 1>` do runbook da fase 2. Faça na janela de loja fechada: a atualização reinicia o backend e um pedido em voo pode falhar. O script exige árvore limpa e `HEAD` igual a `origin/main`; push e deploy dependem de ordens explícitas separadas. O Electron usa a URL de produção: o deploy web atualiza balcão e totem, sem novo build Electron.
 
 Na VPS, em `~/snackbar`, use `DB_ROOT_PASSWORD` e `DB_NAME` já carregados no ambiente, sem imprimir valores. Disponibilize uma cópia do SQL na VPS e separe suas consultas em `antes.sql` e `depois.sql`; não execute ambas antes da migração.
 
