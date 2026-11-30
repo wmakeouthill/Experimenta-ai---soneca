@@ -6,6 +6,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import com.snackbar.kernel.unidade.UnidadeContext;
 import com.snackbar.pedidos.application.ports.PagamentoRepositoryPort;
 import com.snackbar.pedidos.application.ports.PixGatewayPort;
 import com.snackbar.pedidos.application.usecases.ConfirmarPagamentoPixUseCase;
@@ -34,8 +35,11 @@ public class MonitorPagamentosPixJob {
 
     @Scheduled(fixedDelayString = "${pagamento.monitor.fixed-delay-ms:30000}")
     public void executar() {
-        monitorarAguardandoPix();
-        expirarPendentesAntigos();
+        // Fora de requisição não há unidade, então o job trata os pagamentos de todas.
+        UnidadeContext.executarComoRaiz(() -> {
+            monitorarAguardandoPix();
+            expirarPendentesAntigos();
+        });
     }
 
     private void monitorarAguardandoPix() {
