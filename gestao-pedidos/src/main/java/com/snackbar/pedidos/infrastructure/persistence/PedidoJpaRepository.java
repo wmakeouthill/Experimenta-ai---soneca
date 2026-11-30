@@ -46,9 +46,11 @@ public interface PedidoJpaRepository extends JpaRepository<PedidoEntity, String>
                         "LEFT JOIN sessoes_trabalho st ON st.id = p.sessao_id " +
                         "WHERE COALESCE(st.data_inicio, DATE(p.data_pedido)) = :dataInicio " +
                         "AND p.status <> 'CANCELADO' " +
+                        "AND (:unidade = 'RAIZ' OR p.unidade_id = :unidade) " +
                         "AND (p.sessao_id IS NOT NULL OR p.status = 'FINALIZADO') " +
                         "ORDER BY p.numero_pedido ASC, p.data_pedido ASC", nativeQuery = true)
-        List<PedidoEntity> findByDataInicioSessao(@Param("dataInicio") java.sql.Date dataInicio);
+        List<PedidoEntity> findByDataInicioSessao(@Param("dataInicio") java.sql.Date dataInicio,
+                        @Param("unidade") String unidade);
 
         /**
          * Pedidos de uma mesa/cliente que ainda nao foram pagos (sem meios de

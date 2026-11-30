@@ -1,5 +1,6 @@
 package com.snackbar.pedidos.infrastructure.persistence.relatorios;
 
+import com.snackbar.kernel.unidade.UnidadeContext;
 import com.snackbar.pedidos.application.dtos.relatorios.CategoriaVendasResumoDTO;
 import com.snackbar.pedidos.application.dtos.relatorios.DistribuicaoClientesDTO;
 import com.snackbar.pedidos.application.dtos.relatorios.DistribuicaoHorariaDTO;
@@ -27,6 +28,9 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 public class RelatoriosVendasRepositoryAdapter implements RelatoriosVendasPort {
+
+    // Toda consulta nativa em tabela por unidade deve aplicar o mesmo filtro.
+    private static final String FILTRO_UNIDADE = "AND (:unidade = '" + UnidadeContext.RAIZ + "' OR p.unidade_id = :unidade) ";
 
     /**
      * Expressão SQL que define a data base para agrupamento de relatórios.
@@ -94,7 +98,7 @@ public class RelatoriosVendasRepositoryAdapter implements RelatoriosVendasPort {
                     "LEFT JOIN sessoes_trabalho st ON st.id = p.sessao_id " +
                     "WHERE " + DATA_BASE_EXPR + " >= :inicio " +
                     "AND " + DATA_BASE_EXPR + " < :fim " +
-                    "AND p.status <> 'CANCELADO' " +
+                    "AND p.status <> 'CANCELADO' " + FILTRO_UNIDADE +
                     "GROUP BY data_base " +
                     "ORDER BY data_base";
             case SEMANA -> "SELECT DATE(" + DATA_BASE_EXPR + ") AS data_base, " +
@@ -104,7 +108,7 @@ public class RelatoriosVendasRepositoryAdapter implements RelatoriosVendasPort {
                     "LEFT JOIN sessoes_trabalho st ON st.id = p.sessao_id " +
                     "WHERE " + DATA_BASE_EXPR + " >= :inicio " +
                     "AND " + DATA_BASE_EXPR + " < :fim " +
-                    "AND p.status <> 'CANCELADO' " +
+                    "AND p.status <> 'CANCELADO' " + FILTRO_UNIDADE +
                     "GROUP BY DATE(" + DATA_BASE_EXPR + ") " +
                     "ORDER BY data_base";
             case MES -> SELECT_DATE_CONCAT_YEAR + DATA_BASE_EXPR + "), '-', MONTH(" + DATA_BASE_EXPR
@@ -115,7 +119,7 @@ public class RelatoriosVendasRepositoryAdapter implements RelatoriosVendasPort {
                     "LEFT JOIN sessoes_trabalho st ON st.id = p.sessao_id " +
                     "WHERE " + DATA_BASE_EXPR + " >= :inicio " +
                     "AND " + DATA_BASE_EXPR + " < :fim " +
-                    "AND p.status <> 'CANCELADO' " +
+                    "AND p.status <> 'CANCELADO' " + FILTRO_UNIDADE +
                     "GROUP BY DATE(CONCAT(YEAR(" + DATA_BASE_EXPR + "), '-', MONTH(" + DATA_BASE_EXPR + "), '-01')) " +
                     "ORDER BY data_base";
             case TRIMESTRE -> SELECT_DATE_CONCAT_YEAR + DATA_BASE_EXPR + "), '-', ((QUARTER(" + DATA_BASE_EXPR
@@ -126,7 +130,7 @@ public class RelatoriosVendasRepositoryAdapter implements RelatoriosVendasPort {
                     "LEFT JOIN sessoes_trabalho st ON st.id = p.sessao_id " +
                     "WHERE " + DATA_BASE_EXPR + " >= :inicio " +
                     "AND " + DATA_BASE_EXPR + " < :fim " +
-                    "AND p.status <> 'CANCELADO' " +
+                    "AND p.status <> 'CANCELADO' " + FILTRO_UNIDADE +
                     "GROUP BY DATE(CONCAT(YEAR(" + DATA_BASE_EXPR + "), '-', ((QUARTER(" + DATA_BASE_EXPR
                     + ") - 1) * 3 + 1), '-01')) " +
                     "ORDER BY data_base";
@@ -138,7 +142,7 @@ public class RelatoriosVendasRepositoryAdapter implements RelatoriosVendasPort {
                     "LEFT JOIN sessoes_trabalho st ON st.id = p.sessao_id " +
                     "WHERE " + DATA_BASE_EXPR + " >= :inicio " +
                     "AND " + DATA_BASE_EXPR + " < :fim " +
-                    "AND p.status <> 'CANCELADO' " +
+                    "AND p.status <> 'CANCELADO' " + FILTRO_UNIDADE +
                     "GROUP BY DATE(CONCAT(YEAR(" + DATA_BASE_EXPR + "), '-', IF(MONTH(" + DATA_BASE_EXPR
                     + ") <= 6, 1, 7), '-01')) " +
                     "ORDER BY data_base";
@@ -149,7 +153,7 @@ public class RelatoriosVendasRepositoryAdapter implements RelatoriosVendasPort {
                     "LEFT JOIN sessoes_trabalho st ON st.id = p.sessao_id " +
                     "WHERE " + DATA_BASE_EXPR + " >= :inicio " +
                     "AND " + DATA_BASE_EXPR + " < :fim " +
-                    "AND p.status <> 'CANCELADO' " +
+                    "AND p.status <> 'CANCELADO' " + FILTRO_UNIDADE +
                     "GROUP BY DATE(CONCAT(YEAR(" + DATA_BASE_EXPR + "), '-01-01')) " +
                     "ORDER BY data_base";
         };
@@ -183,7 +187,7 @@ public class RelatoriosVendasRepositoryAdapter implements RelatoriosVendasPort {
                 +
                 "WHERE " + DATA_BASE_EXPR + " >= :inicio " +
                 "AND " + DATA_BASE_EXPR + " < :fim " +
-                "AND p.status <> 'CANCELADO' " +
+                "AND p.status <> 'CANCELADO' " + FILTRO_UNIDADE +
                 "GROUP BY categoria_nome " +
                 "ORDER BY valor_total DESC";
         Query query = entityManager.createNativeQuery(sql);
@@ -203,7 +207,7 @@ public class RelatoriosVendasRepositoryAdapter implements RelatoriosVendasPort {
                 "LEFT JOIN sessoes_trabalho st ON st.id = p.sessao_id " +
                 "WHERE " + DATA_BASE_EXPR + " >= :inicio " +
                 "AND " + DATA_BASE_EXPR + " < :fim " +
-                "AND p.status <> 'CANCELADO' " +
+                "AND p.status <> 'CANCELADO' " + FILTRO_UNIDADE +
                 "GROUP BY categoria_id, categoria_nome " +
                 "ORDER BY quantidade_vendida DESC";
         Query query = entityManager.createNativeQuery(sql);
@@ -228,7 +232,7 @@ public class RelatoriosVendasRepositoryAdapter implements RelatoriosVendasPort {
                 +
                 "WHERE " + DATA_BASE_EXPR + " >= :inicio " +
                 "AND " + DATA_BASE_EXPR + " < :fim " +
-                "AND p.status <> 'CANCELADO' " +
+                "AND p.status <> 'CANCELADO' " + FILTRO_UNIDADE +
                 "GROUP BY item.produto_id, item.produto_nome " +
                 "ORDER BY quantidade DESC, valor_total DESC";
         Query query = entityManager.createNativeQuery(sql);
@@ -247,7 +251,7 @@ public class RelatoriosVendasRepositoryAdapter implements RelatoriosVendasPort {
                 "LEFT JOIN sessoes_trabalho st ON st.id = p.sessao_id " +
                 "WHERE " + DATA_BASE_EXPR + " >= :inicio " +
                 "AND " + DATA_BASE_EXPR + " < :fim " +
-                "AND p.status <> 'CANCELADO' " +
+                "AND p.status <> 'CANCELADO' " + FILTRO_UNIDADE +
                 "GROUP BY hora " +
                 "ORDER BY MIN(p.data_pedido)";
         Query query = entityManager.createNativeQuery(sql);
@@ -265,7 +269,7 @@ public class RelatoriosVendasRepositoryAdapter implements RelatoriosVendasPort {
                 "LEFT JOIN sessoes_trabalho st ON st.id = p.sessao_id " +
                 "WHERE " + DATA_BASE_EXPR + " >= :inicio " +
                 "AND " + DATA_BASE_EXPR + " < :fim " +
-                "AND p.status <> 'CANCELADO' " +
+                "AND p.status <> 'CANCELADO' " + FILTRO_UNIDADE +
                 "GROUP BY hora " +
                 "ORDER BY MIN(p.data_pedido)";
         Query query = entityManager.createNativeQuery(sql);
@@ -284,7 +288,7 @@ public class RelatoriosVendasRepositoryAdapter implements RelatoriosVendasPort {
                 "LEFT JOIN sessoes_trabalho st ON st.id = p.sessao_id " +
                 "WHERE " + DATA_BASE_EXPR + " >= :inicio " +
                 "AND " + DATA_BASE_EXPR + " < :fim " +
-                "AND p.status <> 'CANCELADO' " +
+                "AND p.status <> 'CANCELADO' " + FILTRO_UNIDADE +
                 "GROUP BY p.cliente_id, p.cliente_nome " +
                 "ORDER BY valor_total DESC";
         Query query = entityManager.createNativeQuery(sql);
@@ -304,7 +308,7 @@ public class RelatoriosVendasRepositoryAdapter implements RelatoriosVendasPort {
                 "LEFT JOIN sessoes_trabalho st ON st.id = p.sessao_id " +
                 "WHERE " + DATA_BASE_EXPR + " >= :inicio " +
                 "AND " + DATA_BASE_EXPR + " < :fim " +
-                "AND p.status <> 'CANCELADO' " +
+                "AND p.status <> 'CANCELADO' " + FILTRO_UNIDADE +
                 "GROUP BY pagamento.meio_pagamento " +
                 "ORDER BY valor_total DESC";
         Query query = entityManager.createNativeQuery(sql);
@@ -333,11 +337,12 @@ public class RelatoriosVendasRepositoryAdapter implements RelatoriosVendasPort {
                 "LEFT JOIN sessoes_trabalho st ON st.id = p.sessao_id " +
                 "WHERE " + DATA_BASE_EXPR + " >= :inicio " +
                 "AND " + DATA_BASE_EXPR + " < :fim " +
-                "AND p.status <> 'CANCELADO'";
+                "AND p.status <> 'CANCELADO' " + FILTRO_UNIDADE;
         Query query = entityManager.createNativeQuery(sql);
         // Converte LocalDate para java.sql.Date para compatibilidade com MySQL DATE
         query.setParameter(PARAMETRO_INICIO, java.sql.Date.valueOf(inicio));
         query.setParameter(PARAMETRO_FIM, java.sql.Date.valueOf(fim));
+        query.setParameter("unidade", UnidadeContext.atual());
         Object[] resultado = (Object[]) query.getSingleResult();
         BigDecimal total = converterDecimal(resultado[0]);
         long pedidos = converterLong(resultado[1]);
@@ -356,6 +361,7 @@ public class RelatoriosVendasRepositoryAdapter implements RelatoriosVendasPort {
         // Converte LocalDate para java.sql.Date para compatibilidade com MySQL DATE
         query.setParameter(PARAMETRO_INICIO, java.sql.Date.valueOf(filtro.inicio()));
         query.setParameter(PARAMETRO_FIM, java.sql.Date.valueOf(filtro.fim()));
+        query.setParameter("unidade", UnidadeContext.atual());
     }
 
     private LocalDate converterData(Object valor) {

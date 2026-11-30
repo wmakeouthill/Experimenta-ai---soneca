@@ -3,6 +3,7 @@ package com.snackbar.orquestrador;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
@@ -145,6 +146,23 @@ public abstract class IntegracaoBase {
                 "preco", preco,
                 "categoria", categoria)), 201);
         return idDe(resposta);
+    }
+
+    protected String criarCliente(String token, String nome, String... telefone) throws Exception {
+        return idDe(chamar(post("/api/clientes"), token, json.writeValueAsString(Map.of(
+                "nome", nome, "telefone", telefone[0])), 201));
+    }
+
+    protected String criarPedidoFinalizado(String token, String clienteId, String produtoId, BigDecimal valor)
+            throws Exception {
+        String nome = textoObrigatorio(chamar(get("/api/clientes/" + clienteId), token, null, 200), "nome");
+        String id = idDe(chamar(post("/api/pedidos"), token, json.writeValueAsString(Map.of(
+                "clienteId", clienteId, "clienteNome", nome, "usuarioId", idDoToken(token),
+                "itens", List.of(Map.of("produtoId", produtoId, "quantidade", 1)),
+                "meiosPagamento", List.of(Map.of("meioPagamento", "DINHEIRO", "valor", valor)))), 201));
+        chamar(put("/api/pedidos/" + id + "/status"), token,
+                json.writeValueAsString(Map.of("status", "FINALIZADO")), 200);
+        return id;
     }
 
     protected MesaCriada criarMesa(String token, int numero) throws Exception {

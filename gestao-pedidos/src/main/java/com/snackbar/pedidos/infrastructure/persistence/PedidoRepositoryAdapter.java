@@ -1,5 +1,6 @@
 package com.snackbar.pedidos.infrastructure.persistence;
 
+import com.snackbar.kernel.unidade.UnidadeContext;
 import com.snackbar.pedidos.application.ports.PedidoRepositoryPort;
 import com.snackbar.pedidos.domain.entities.Pedido;
 import com.snackbar.pedidos.domain.entities.StatusPedido;
@@ -81,7 +82,7 @@ public class PedidoRepositoryAdapter implements PedidoRepositoryPort {
 
     @Override
     public List<Pedido> buscarPorDataInicioSessao(LocalDate dataInicio) {
-        return mapear(jpaRepository.findByDataInicioSessao(java.sql.Date.valueOf(dataInicio)));
+        return mapear(jpaRepository.findByDataInicioSessao(java.sql.Date.valueOf(dataInicio), UnidadeContext.atual()));
     }
 
     @Override
