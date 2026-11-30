@@ -55,6 +55,9 @@ jwt:
   # Perfil TOTEM: loga uma vez (365 dias); revoga desativando o usuário
   expiration-totem: ${JWT_EXPIRATION_TOTEM:31536000}
 
+unidade:
+  padrao-id: ${UNIDADE_PADRAO_ID:00000000-0000-0000-0000-000000000001}
+
 # Google OAuth Configuration (para login de clientes)
 google:
   client-id: ${GOOGLE_CLIENT_ID:}

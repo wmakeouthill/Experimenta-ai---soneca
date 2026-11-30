@@ -1,6 +1,7 @@
 package com.snackbar.clientes.infrastructure.persistence;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.TenantId;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -23,6 +24,10 @@ public class ClienteFavoritoEntity implements Persistable<String> {
 
     @Id
     private String id;
+
+    @TenantId
+    @Column(name = "unidade_id", nullable = false, updatable = false, length = 36)
+    private String unidadeId;
 
     @Column(name = "cliente_id", nullable = false, length = 36)
     private String clienteId;

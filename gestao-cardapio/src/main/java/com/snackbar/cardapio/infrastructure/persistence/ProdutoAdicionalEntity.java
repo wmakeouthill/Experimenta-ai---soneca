@@ -1,6 +1,7 @@
 package com.snackbar.cardapio.infrastructure.persistence;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.TenantId;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -25,6 +26,10 @@ public class ProdutoAdicionalEntity implements Persistable<ProdutoAdicionalId> {
     @Id
     @Column(name = "adicional_id", nullable = false, length = 36)
     private String adicionalId;
+
+    @TenantId
+    @Column(name = "unidade_id", nullable = false, updatable = false, length = 36)
+    private String unidadeId;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;

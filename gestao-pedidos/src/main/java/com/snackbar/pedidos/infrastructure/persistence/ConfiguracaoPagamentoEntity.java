@@ -4,6 +4,8 @@ import java.time.LocalDateTime;
 
 import com.snackbar.pedidos.domain.entities.ModoPagamentoMesa;
 
+import org.hibernate.annotations.TenantId;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -27,8 +29,12 @@ public class ConfiguracaoPagamentoEntity {
     public static final String ID_DEFAULT = "DEFAULT";
 
     @Id
-    @Column(length = 20)
+    @Column(length = 36)
     private String id;
+
+    @TenantId
+    @Column(name = "unidade_id", nullable = false, updatable = false, length = 36)
+    private String unidadeId;
 
     @Column(name = "pix_totem_ativo", nullable = false)
     private boolean pixTotemAtivo;

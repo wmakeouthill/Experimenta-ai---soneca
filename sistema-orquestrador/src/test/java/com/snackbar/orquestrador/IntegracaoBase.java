@@ -31,6 +31,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.snackbar.kernel.unidade.UnidadeContext;
 
 /**
  * Sobe a aplicação contra um MySQL real (Testcontainers) e oferece os helpers
@@ -149,6 +150,7 @@ public abstract class IntegracaoBase {
 
     @AfterEach
     void limparDados() {
+        UnidadeContext.limpar();
         jdbc.execute((ConnectionCallback<Void>) conexao -> {
             try (Statement comando = conexao.createStatement()) {
                 comando.execute("SET FOREIGN_KEY_CHECKS=0");

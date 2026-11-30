@@ -3,6 +3,7 @@ package com.snackbar.impressao.infrastructure.persistence;
 import com.snackbar.impressao.domain.entities.TipoImpressora;
 import com.snackbar.impressao.domain.valueobjects.TamanhoFonteCupom;
 import jakarta.persistence.*;
+import org.hibernate.annotations.TenantId;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,6 +21,10 @@ import java.time.LocalDateTime;
 public class ConfiguracaoImpressoraJpaEntity implements Persistable<String> {
     @Id
     private String id;
+
+    @TenantId
+    @Column(name = "unidade_id", nullable = false, updatable = false, length = 36)
+    private String unidadeId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 50)

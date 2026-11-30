@@ -15,6 +15,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
+import org.hibernate.annotations.TenantId;
+
 import com.snackbar.pedidos.domain.entities.StatusContaMesa;
 
 import lombok.AllArgsConstructor;
@@ -35,6 +37,10 @@ public class ContaMesaEntity {
     @Id
     @Column(name = "id", length = 36)
     private String id;
+
+    @TenantId
+    @Column(name = "unidade_id", nullable = false, updatable = false, length = 36)
+    private String unidadeId;
 
     @Column(name = "mesa_id", length = 36, nullable = false)
     private String mesaId;

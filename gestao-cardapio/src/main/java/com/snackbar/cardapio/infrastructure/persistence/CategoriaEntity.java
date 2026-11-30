@@ -1,6 +1,7 @@
 package com.snackbar.cardapio.infrastructure.persistence;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.TenantId;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,6 +19,10 @@ import java.time.LocalDateTime;
 public class CategoriaEntity implements Persistable<String> {
     @Id
     private String id;
+
+    @TenantId
+    @Column(name = "unidade_id", nullable = false, updatable = false, length = 36)
+    private String unidadeId;
     
     @Column(nullable = false, length = 200)
     private String nome;

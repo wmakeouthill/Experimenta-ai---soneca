@@ -2,6 +2,7 @@ package com.snackbar.pedidos.infrastructure.persistence;
 
 import java.time.LocalDateTime;
 
+import org.hibernate.annotations.TenantId;
 import org.springframework.data.domain.Persistable;
 
 import com.snackbar.pedidos.domain.entities.CanalPagamento;
@@ -34,6 +35,10 @@ public class PagamentoEntity implements Persistable<String> {
 
     @Id
     private String id;
+
+    @TenantId
+    @Column(name = "unidade_id", nullable = false, updatable = false, length = 36)
+    private String unidadeId;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 10)

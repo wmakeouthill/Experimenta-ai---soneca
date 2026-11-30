@@ -1,6 +1,7 @@
 package com.snackbar.orquestrador.infrastructure.persistence;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.TenantId;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,6 +20,10 @@ public class ConfigAnimacaoEntity implements Persistable<String> {
     @Id
     @Column(length = 36)
     private String id;
+
+    @TenantId
+    @Column(name = "unidade_id", nullable = false, updatable = false, length = 36)
+    private String unidadeId;
     
     @Column(name = "animacao_ativada", nullable = false)
     private boolean animacaoAtivada;
