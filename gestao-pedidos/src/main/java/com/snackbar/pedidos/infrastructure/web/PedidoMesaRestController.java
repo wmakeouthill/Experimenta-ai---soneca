@@ -1,9 +1,14 @@
 package com.snackbar.pedidos.infrastructure.web;
 
 import com.snackbar.cardapio.application.dto.AdicionalDTO;
+import com.snackbar.kernel.unidade.CatalogoUnidades;
+import com.snackbar.kernel.unidade.UnidadeContext;
+import com.snackbar.kernel.unidade.UnidadeResumo;
 import com.snackbar.pedidos.infrastructure.idempotency.IdempotencyService;
 import com.snackbar.pedidos.application.dto.CriarPedidoMesaRequest;
 import com.snackbar.pedidos.application.dto.MesaDTO;
+import com.snackbar.pedidos.application.dto.MesaPublicaDTO;
+import com.snackbar.pedidos.domain.exceptions.MesaNaoEncontradaException;
 import com.snackbar.pedidos.application.dto.PedidoMesaComPixDTO;
 import com.snackbar.pedidos.application.dto.PagarPedidoMesaComCartaoRequest;
 import com.snackbar.pedidos.application.dto.ResultadoPagamentoCartaoDTO;
@@ -61,15 +66,18 @@ public class PedidoMesaRestController {
     private final ClienteGatewayPort clienteGateway;
     private final CardapioServicePort cardapioService;
     private final IdempotencyService idempotencyService;
+    private final CatalogoUnidades catalogo;
 
     /**
      * Valida o token da mesa e retorna os dados da mesa.
      * Endpoint público acessado quando cliente escaneia QR code.
      */
     @GetMapping("/{token}")
-    public ResponseEntity<MesaDTO> validarMesa(@NonNull @PathVariable String token) {
+    public ResponseEntity<MesaPublicaDTO> validarMesa(@NonNull @PathVariable String token) {
         MesaDTO mesa = buscarMesaPorTokenUseCase.executar(token);
-        return ResponseEntity.ok(mesa);
+        UnidadeResumo unidade = catalogo.buscarAtiva(UnidadeContext.atual())
+                .orElseThrow(() -> MesaNaoEncontradaException.porToken(token));
+        return ResponseEntity.ok(new MesaPublicaDTO(mesa, unidade.id(), unidade.nome()));
     }
 
     /**
