@@ -2,11 +2,11 @@
 
 Comandos na VPS, push e deploy exigem ordem explícita do dono para cada passo. A Apoteose fica fechada. A Laureano ainda não abriu. Preserve os dados reais: dump e resultados ficam em local restrito, fora do repositório. Nunca registre credenciais, tokens ou dados de clientes.
 
-O deploy web atualiza balcão e totem. Não há build novo do Electron. O totem usa `TOTEM_URL`.
+O deploy web atualiza balcão e totem. Não há build novo do Electron. A escolha da loja no totem vem depois, no Electron 1.0.6, em release separada.
 
 ## Riscos
 
-- **Pedido ou pagamento na loja errada.** Um totem logado na outra loja, ou um QR impresso com o login errado. Defesas: o slug na `TOTEM_URL` das duas máquinas; o QR conferido no celular antes de ir para a mesa; os testes da 2C.
+- **Pedido ou pagamento na loja errada.** Um totem logado na outra loja, ou um QR impresso com o login errado. Defesas: a loja gravada no totem das duas máquinas (Electron 1.0.6, ou o slug na `TOTEM_URL`); o QR conferido no celular antes de ir para a mesa; os testes da 2C.
 - **Sem volta para antes da feature.** A `057` tira o `DEFAULT` de `unidade_id`. O rollback vai só até a imagem da fase 1. Anote a tag dela no Registro antes do deploy.
 - **O login da Apoteose muda.** O campo Unidade aparece. Avise a equipe antes. O aparelho lembra a última loja usada (`ultimaUnidade`).
 - **PIX da Laureano.** A confirmação vai para a loja do pagamento (2C.3). Os meios só ligam depois do pedido de teste.
@@ -153,11 +153,7 @@ Smoke da Apoteose, cinco minutos:
 - [ ] Os relatórios abrem na Apoteose, e “Todas” mostra o mesmo total, com a Laureano vazia.
 - [ ] Um pedido de teste, cancelado em seguida, aparece só no painel da Apoteose.
 
-Totem da Apoteose. No usuário do Windows que roda o totem, grave o slug e reabra o app. Assim, um relogin nunca cai na Laureano. No login, o campo Unidade tem de vir com “Praça da Apoteose”. Outra loja ali quer dizer slug com erro no `TOTEM_URL`.
-
-```powershell
-setx TOTEM_URL "https://experimentaaisoneca.app/autoatendimento?unidade=apoteose"
-```
+Totem da Apoteose. Hoje ele não precisa de nada. Ele está logado na Apoteose e só pede login de novo quando o login de 365 dias vence ou o usuário TOTEM é desativado. Com o Electron 1.0.6, na primeira abertura depois de atualizar, ele pergunta a loja uma vez: responda “Praça da Apoteose”. O login segue o mesmo. Isso garante que um relogin não caia na Laureano. Detalhes na seção “Loja do totem” em `frontend/electron-totem/README.md`.
 
 ## Implantação da Laureano
 
@@ -171,11 +167,7 @@ Quem faz é o admin, pela tela. Pode ser em outro dia, antes da abertura.
 6. Mesas. Cadastre e imprima os QR com o login na Laureano. O número pode repetir o da Apoteose. Um QR no celular abre o cardápio com “Praça da Laureano”.
 7. Máquinas.
    - Balcão: o operador escolhe “Praça da Laureano” no login.
-   - Totem: grave a URL, reabra o app e faça o login com um usuário TOTEM. Os usuários são os mesmos nas duas lojas. Antes de entrar, o campo Unidade tem de vir com “Praça da Laureano”. Se vier a Apoteose, o slug do `TOTEM_URL` está errado: corrija e reabra.
-
-     ```powershell
-     setx TOTEM_URL "https://experimentaaisoneca.app/autoatendimento?unidade=laureano"
-     ```
+   - Totem, com o Electron 1.0.6: numa máquina nova, escolha “Praça da Laureano” na pergunta da primeira abertura. Numa máquina já usada na Apoteose, aperte Ctrl+Shift+L e escolha “Praça da Laureano”; isso apaga o login dela. Antes de entrar, o campo Unidade tem de vir com “Praça da Laureano”. Detalhes, e o caminho pela `TOTEM_URL`, na seção “Loja do totem” em `frontend/electron-totem/README.md`.
 
    - Toda máquina da Apoteose usada nesta implantação (passos 1 a 6) fica lembrando a Laureano (`ultimaUnidade`). Nela, faça logout e um login em “Praça da Apoteose” antes de devolvê-la ao balcão.
    - O TEF da máquina segue o `frontend/electron-totem/README.md`.
@@ -232,6 +224,6 @@ A 2D.2, o deploy e a implantação preenchem esta seção.
   - Banco: 056 = 2, 057 = 18, `column_default` = 0; `unidades` com `apoteose` e `laureano`, as duas ativas.
   - Contagens: antes iguais às do Registro da fase 1, nas 18 tabelas, todas só da Apoteose. Depois, as 17 tabelas iguais e só da Apoteose; `configuracao_pagamento` com 2 linhas (1 da Apoteose).
   - Automático: ok. `GET /api/public/unidades` com as duas lojas; `status-loja` ABERTA na Apoteose e FECHADA na Laureano; `/login/` e `/autoatendimento?unidade=apoteose` 200.
-  - Smoke humano da Apoteose: **pendente**. O `TOTEM_URL` do totem também segue **pendente**.
+  - Smoke humano da Apoteose: **pendente**. A loja do totem da Apoteose também segue **pendente**: Electron 1.0.6 publicado e “Praça da Apoteose” respondida na primeira abertura.
 - Implantação da Laureano: data, responsável, cardápio, impressora, mesas, máquinas, pedido de teste, meios: **pendente**.
 - Rollback, se houver: motivo, horário, imagem usada e resultado: **pendente**.
