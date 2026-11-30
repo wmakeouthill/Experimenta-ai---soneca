@@ -26,7 +26,7 @@ public class ItemEstoqueEntity implements Persistable<String> {
     @Column(name = "unidade_id", nullable = false, updatable = false, length = 36)
     private String unidadeId;
     
-    @Column(nullable = false, length = 150, unique = true)
+    @Column(nullable = false, length = 150)
     private String nome;
     
     @Column(length = 500)
