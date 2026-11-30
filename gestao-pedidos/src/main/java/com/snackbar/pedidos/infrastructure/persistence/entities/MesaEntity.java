@@ -1,6 +1,7 @@
 package com.snackbar.pedidos.infrastructure.persistence.entities;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.TenantId;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.domain.Persistable;
@@ -19,6 +20,10 @@ public class MesaEntity implements Persistable<String> {
     @Id
     @Column(length = 36)
     private String id;
+
+    @TenantId
+    @Column(name = "unidade_id", nullable = false, updatable = false, length = 36)
+    private String unidadeId;
 
     @Column(nullable = false, unique = true)
     private Integer numero;

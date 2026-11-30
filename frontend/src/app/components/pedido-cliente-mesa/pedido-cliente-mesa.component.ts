@@ -31,6 +31,7 @@ import { PwaInstallService } from '../../services/pwa-install.service';
 import { StatusLoja, StatusLojaService } from '../../services/status-loja.service';
 import { PagamentoConfigService } from '../../services/pagamento-config.service';
 import { PagamentoService } from '../../services/pagamento.service';
+import { UnidadeService } from '../../services/unidade.service';
 import { ImageProxyUtil } from '../../utils/image-proxy.util';
 import { DraggableScrollDirective } from './directives/draggable-scroll.directive';
 
@@ -118,6 +119,7 @@ export class PedidoClienteMesaComponent
   private readonly adicionalService = inject(AdicionalService);
   private readonly statusLojaService = inject(StatusLojaService);
   private readonly pagamentoService = inject(PagamentoService);
+  private readonly unidadeService = inject(UnidadeService);
   readonly pagamentoConfig = inject(PagamentoConfigService);
 
   protected readonly Math = Math;
@@ -441,13 +443,6 @@ export class PedidoClienteMesaComponent
   ngOnInit(): void {
     if (!this.isBrowser) return;
 
-    // Verifica status da loja ANTES de carregar a mesa
-    this.verificarStatusLoja();
-    this.conectarStatusLojaSSE();
-
-    // Carrega a configuração pública de pagamentos (PIX/cartão, modo pré-pago x pós-pago)
-    this.pagamentoConfig.carregar();
-
     const token = this.route.snapshot.paramMap.get('token');
     if (!token) {
       this.erro.set('Token da mesa não encontrado');
@@ -532,6 +527,7 @@ export class PedidoClienteMesaComponent
   }
 
   ngOnDestroy(): void {
+    this.unidadeService.daMesa.set(null);
     this.googleAuth.destroy();
     this.identificacao.destroy();
     this.sucesso.destroy();
@@ -603,6 +599,10 @@ export class PedidoClienteMesaComponent
           this.carregando.set(false);
           return;
         }
+        this.unidadeService.daMesa.set(mesa.unidadeId ?? null);
+        this.verificarStatusLoja();
+        this.conectarStatusLojaSSE();
+        this.pagamentoConfig.carregar();
         this.mesa.set(mesa);
         this.carregando.set(false);
 

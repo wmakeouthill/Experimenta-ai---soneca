@@ -37,7 +37,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String token = extrairToken(request);
 
         if (token != null && jwtService.validarToken(token)) {
-            autenticar(jwtService.extrairId(token));
+            autenticar(jwtService.extrairId(token), jwtService.extrairUnidade(token));
         } else if (token != null && request.getRequestURI().contains("/autoatendimento")) {
             log.warn("[JWT-FILTER] Token inválido para: {}", request.getRequestURI());
         }
@@ -51,7 +51,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
      * Token sem claim "id" (ex.: token de cliente) não autentica operador.
      */
     // ponytail: 1 SELECT por PK a cada request autenticado; cache curto (ex.: 30s) se o volume crescer.
-    private void autenticar(String usuarioId) {
+    private void autenticar(String usuarioId, String unidadeId) {
         if (usuarioId == null) {
             return;
         }
@@ -61,7 +61,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 .ifPresentOrElse(usuario -> {
                     var authorities = Collections.singletonList(
                             new SimpleGrantedAuthority(usuario.getRole().getAuthority()));
-                    var userDetails = new JwtUserDetails(usuario.getEmail().getValor(), usuario.getId());
+                    var userDetails = new JwtUserDetails(usuario.getEmail().getValor(), usuario.getId(), unidadeId);
                     SecurityContextHolder.getContext().setAuthentication(
                             new UsernamePasswordAuthenticationToken(userDetails, null, authorities));
                 }, () -> log.warn("[JWT-FILTER] Token de usuário inativo ou inexistente: {}", usuarioId));

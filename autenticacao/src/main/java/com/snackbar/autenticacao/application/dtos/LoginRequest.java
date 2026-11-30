@@ -7,6 +7,8 @@ public record LoginRequest(
     String emailOuUsuario,
     
     @NotBlank(message = "Senha é obrigatória")
-    String senha
+    String senha,
+
+    String unidadeId
 ) {}
 

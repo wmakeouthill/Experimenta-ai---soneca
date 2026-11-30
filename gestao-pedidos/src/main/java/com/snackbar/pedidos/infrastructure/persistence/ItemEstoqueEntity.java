@@ -2,6 +2,7 @@ package com.snackbar.pedidos.infrastructure.persistence;
 
 import com.snackbar.pedidos.domain.entities.UnidadeMedida;
 import jakarta.persistence.*;
+import org.hibernate.annotations.TenantId;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,6 +21,10 @@ import java.time.LocalDateTime;
 public class ItemEstoqueEntity implements Persistable<String> {
     @Id
     private String id;
+
+    @TenantId
+    @Column(name = "unidade_id", nullable = false, updatable = false, length = 36)
+    private String unidadeId;
     
     @Column(nullable = false, length = 150, unique = true)
     private String nome;

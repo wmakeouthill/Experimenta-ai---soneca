@@ -1,7 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
+import { signal } from '@angular/core';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { ConexaoStatus } from '../interceptors/retry-get.interceptor';
+import { AuthService } from './auth.service';
+import { UnidadeResumo, UnidadeService } from './unidade.service';
 import { StatusLoja, StatusLojaResponse, StatusLojaService } from './status-loja.service';
 
 /** Dobra do EventSource: guarda as instâncias para o teste simular queda e evento. */
@@ -40,11 +43,18 @@ class FakeEventSource {
 
 describe('StatusLojaService.conectarStream', () => {
   const original = window.EventSource;
+  const daMesa = signal<string | null>(null);
+  const unidadeAtual = signal<UnidadeResumo | null>(null);
 
   beforeEach(() => {
     FakeEventSource.instancias = [];
+    daMesa.set(null);
+    unidadeAtual.set(null);
     (window as unknown as { EventSource: unknown }).EventSource = FakeEventSource;
-    TestBed.configureTestingModule({ providers: [provideHttpClient()] });
+    TestBed.configureTestingModule({ providers: [provideHttpClient(),
+      { provide: UnidadeService, useValue: { daMesa } },
+      { provide: AuthService, useValue: { unidadeAtual } },
+    ] });
   });
 
   afterEach(() => {
@@ -77,4 +87,33 @@ describe('StatusLojaService.conectarStream', () => {
     expect(conexao.reconectando()).toBeFalse();
     sub.unsubscribe();
   });
+  it('stream da mesa leva a unidade e tem prioridade sobre a sessão', () => {
+    daMesa.set('l');
+    unidadeAtual.set({ id: 'a', slug: 'apoteose', nome: 'Apoteose' });
+    const sub = TestBed.inject(StatusLojaService).conectarStream().subscribe();
+    expect(FakeEventSource.instancias[0].url).toBe('/api/public/status-loja/stream?unidade=l');
+    sub.unsubscribe();
+  });
+
+  it('stream do staff leva a unidade da sessão', () => {
+    unidadeAtual.set({ id: 'a', slug: 'apoteose', nome: 'Apoteose' });
+    const sub = TestBed.inject(StatusLojaService).conectarStream().subscribe();
+    expect(FakeEventSource.instancias[0].url).toBe('/api/public/status-loja/stream?unidade=a');
+    sub.unsubscribe();
+  });
+
+  it('stream sem unidade fica como hoje', () => {
+    const sub = TestBed.inject(StatusLojaService).conectarStream().subscribe();
+    expect(FakeEventSource.instancias[0].url).toBe('/api/public/status-loja/stream');
+    sub.unsubscribe();
+  });
+
+  it('reconexão usa a unidade atual codificada', fakeAsync(() => {
+    const sub = TestBed.inject(StatusLojaService).conectarStream().subscribe();
+    FakeEventSource.instancias[0].fecharPorErro();
+    unidadeAtual.set({ id: 'a b', slug: 'apoteose', nome: 'Apoteose' });
+    tick(5000);
+    expect(FakeEventSource.instancias[1].url).toBe('/api/public/status-loja/stream?unidade=a%20b');
+    sub.unsubscribe();
+  }));
 });

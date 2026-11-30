@@ -14,6 +14,7 @@ import com.snackbar.chatia.application.port.out.PedidosClienteContextPort;
 import com.snackbar.chatia.application.service.DetectorComandoService;
 import com.snackbar.chatia.domain.entity.MensagemChat;
 import com.snackbar.chatia.domain.repository.HistoricoChatRepository;
+import com.snackbar.kernel.unidade.UnidadeContext;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,6 +23,8 @@ import org.springframework.stereotype.Service;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Caso de uso para enviar mensagens ao chat IA.
@@ -47,8 +50,9 @@ public class EnviarMensagemChatUseCaseImpl implements EnviarMensagemChatUseCase 
     private String nomeEstabelecimento;
 
     // Cache do cardápio; duas threads recarregando ao mesmo tempo só fazem a busca em dobro
-    private volatile CardapioContextDTO cardapioCache;
-    private volatile Instant cardapioCarregadoEm = Instant.MIN;
+    private final Map<String, CardapioEmCache> cardapioCache = new ConcurrentHashMap<>();
+
+    private record CardapioEmCache(CardapioContextDTO cardapio, Instant carregadoEm) {}
     
     @Override
     public ChatResponseDTO executar(ChatRequestDTO request) {
@@ -191,19 +195,21 @@ public class EnviarMensagemChatUseCaseImpl implements EnviarMensagemChatUseCase 
      * Se a recarga falhar, segue com o último cardápio bom (ou null se nunca carregou).
      */
     private CardapioContextDTO obterCardapio() {
-        if (cardapioCache != null && Instant.now().isBefore(cardapioCarregadoEm.plus(VALIDADE_CARDAPIO))) {
-            return cardapioCache;
+        String unidade = UnidadeContext.atual();
+        CardapioEmCache cache = cardapioCache.get(unidade);
+        if (cache != null && Instant.now().isBefore(cache.carregadoEm().plus(VALIDADE_CARDAPIO))) {
+            return cache.cardapio();
         }
         try {
             CardapioContextDTO carregado = cardapioContextPort.buscarCardapioParaIA();
-            cardapioCache = carregado;
-            cardapioCarregadoEm = Instant.now();
+            cardapioCache.put(unidade, new CardapioEmCache(carregado, Instant.now()));
             log.info("✅ Cardápio carregado com sucesso: {} produtos em {} categorias",
                      carregado.produtos().size(), carregado.categorias().size());
         } catch (Exception e) {
             log.error("❌ ERRO ao carregar cardápio: {}", e.getMessage(), e);
         }
-        return cardapioCache;
+        CardapioEmCache resultado = cardapioCache.get(unidade);
+        return resultado != null ? resultado.cardapio() : null;
     }
 
     /**

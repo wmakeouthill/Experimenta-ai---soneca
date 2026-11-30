@@ -15,6 +15,16 @@
     }
 
     <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      @if (unidades().length > 1) {
+        <div class="form-group">
+          <label for="unidade">Unidade</label>
+          <select id="unidade" formControlName="unidadeId">
+            @for (u of unidades(); track u.id) {
+              <option [value]="u.id">{{ u.nome }}</option>
+            }
+          </select>
+        </div>
+      }
       <div class="form-group">
         <label for="emailOuUsuario">Email ou Nome de Usuário</label>
         <input

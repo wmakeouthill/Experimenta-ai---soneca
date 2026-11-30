@@ -1,6 +1,7 @@
 package com.snackbar.pedidos.infrastructure.persistence;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.TenantId;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -21,6 +22,10 @@ import java.util.Set;
 public class PedidoEntity implements Persistable<String> {
     @Id
     private String id;
+
+    @TenantId
+    @Column(name = "unidade_id", nullable = false, updatable = false, length = 36)
+    private String unidadeId;
 
     @Column(nullable = false, unique = true, length = 10)
     private String numeroPedido;

@@ -30,6 +30,9 @@
         <div class="user-info">
           <span class="user-name">{{ usuarioAtual()?.nome }}</span>
           <span class="user-role">{{ usuarioAtual()?.descricaoRole }}</span>
+          @if (unidadeAtual(); as u) {
+            <span class="user-role">{{ u.nome }}</span>
+          }
         </div>
         <button class="btn-logout" (click)="logout()">
           Sair

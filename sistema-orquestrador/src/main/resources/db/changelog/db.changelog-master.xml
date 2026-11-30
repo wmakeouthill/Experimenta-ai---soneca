@@ -166,6 +166,18 @@
     <!-- Migration: Reels promocionais do lobby -->
     <include file="changes/051-add-reels-json-config-animacao.sql" relativeToChangelogFile="true"/>
 
+    <!-- Migration: Cria a tabela de unidades com a Apoteose -->
+    <include file="changes/052-create-unidades.sql" relativeToChangelogFile="true"/>
+
+    <!-- Migration: Adiciona unidade_id nas tabelas por unidade -->
+    <include file="changes/053-add-unidade-id.sql" relativeToChangelogFile="true"/>
+
+    <!-- Migration: Torna número da mesa e nome do estoque únicos por unidade -->
+    <include file="changes/054-unicos-por-unidade.sql" relativeToChangelogFile="true"/>
+
+    <!-- Migration: Torna a configuração de pagamento única por unidade -->
+    <include file="changes/055-config-pagamento-por-unidade.sql" relativeToChangelogFile="true"/>
+
     <!--
     NOTA: O usuário administrador inicial é criado automaticamente via CommandLineRunner
     (UsuarioInicialConfig) na primeira execução da aplicação.

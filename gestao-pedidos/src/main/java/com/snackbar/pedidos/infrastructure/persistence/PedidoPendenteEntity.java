@@ -1,6 +1,7 @@
 package com.snackbar.pedidos.infrastructure.persistence;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.TenantId;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -36,6 +37,10 @@ public class PedidoPendenteEntity implements Persistable<String> {
     @Id
     @Column(length = 36)
     private String id;
+
+    @TenantId
+    @Column(name = "unidade_id", nullable = false, updatable = false, length = 36)
+    private String unidadeId;
 
     /** Origem do pedido: MESA (QR code) ou TOTEM (auto atendimento). */
     @Column(name = "tipo", nullable = false, length = 10)
