@@ -14,6 +14,7 @@ import { Categoria, CategoriaService } from '../../services/categoria.service';
 import { ProdutoService } from '../../services/produto.service';
 import { IconeComponent } from '../shared/icone/icone.component';
 import { MenuContextoCategoriaComponent } from './components/menu-contexto-categoria/menu-contexto-categoria.component';
+import { useCopiarCardapio } from './composables/use-copiar-cardapio';
 import { useProdutos } from './composables/use-produtos';
 import { AdicionalModalComponent } from './modals/adicional-modal/adicional-modal.component';
 import { CategoriaModalComponent } from './modals/categoria-modal/categoria-modal.component';
@@ -43,6 +44,7 @@ export class CardapioComponent implements OnInit {
 
   // Composable com toda a lógica de produtos
   readonly produtosComposable = useProdutos();
+  readonly copia = useCopiarCardapio();
 
   // Expor propriedades necessárias
   readonly produtosPaginados = this.produtosComposable.produtosPaginados;
@@ -79,6 +81,17 @@ export class CardapioComponent implements OnInit {
   ngOnInit(): void {
     if (this.isBrowser && this.estado() === 'idle') {
       this.carregarDados();
+      this.copia.carregarOrigens();
+    }
+  }
+
+  async copiarCardapio(): Promise<void> {
+    const origem = this.copia.origens().find(unidade => unidade.id === this.copia.origemId());
+    if (!this.isBrowser || !origem || this.copia.copiando()) return;
+    if (confirm(`Copiar o cardápio de ${origem.nome} para esta unidade? Os preços podem ser ajustados depois.`)
+      && await this.copia.copiar()) {
+      this.carregarDados();
+      this.carregarAdicionais();
     }
   }
 

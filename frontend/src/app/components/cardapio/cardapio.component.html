@@ -160,6 +160,15 @@
               <button class="btn-primary" (click)="abrirModalProduto()">
                 <app-icone nome="mais" />Criar Produto
               </button>
+              @if (!temProdutos() && copia.origens().length > 0) {
+                <label for="origemCardapio">Copiar cardápio de outra unidade</label>
+                <select id="origemCardapio" (change)="copia.origemId.set($any($event.target).value)">
+                  @for (origem of copia.origens(); track origem.id) {
+                    <option [value]="origem.id" [selected]="origem.id === copia.origemId()">{{ origem.nome }}</option>
+                  }
+                </select>
+                <button class="btn-soft" [disabled]="copia.copiando()" (click)="copiarCardapio()">Copiar</button>
+              }
             </div>
           } @else {
             <!-- Grid de Produtos -->

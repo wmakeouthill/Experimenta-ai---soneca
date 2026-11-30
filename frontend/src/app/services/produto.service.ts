@@ -2,6 +2,12 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
+export interface CardapioCopiado {
+  categorias: number;
+  produtos: number;
+  adicionais: number;
+}
+
 export interface Produto {
   id: string;
   nome: string;
@@ -42,6 +48,10 @@ export interface ProdutoFilters {
 export class ProdutoService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = '/api/produtos';
+
+  copiarCardapio(unidadeOrigemId: string): Observable<CardapioCopiado> {
+    return this.http.post<CardapioCopiado>('/api/admin/cardapio/copiar', { unidadeOrigemId });
+  }
 
   listar(filters?: ProdutoFilters): Observable<Produto[]> {
     let params = new HttpParams();
