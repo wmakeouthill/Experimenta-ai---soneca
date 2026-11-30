@@ -12,6 +12,8 @@ export interface Mesa {
     piso: Piso;
     createdAt: string;
     updatedAt: string;
+    unidadeId?: string;
+    unidadeNome?: string;
 }
 
 export interface CriarMesaRequest {

@@ -7,6 +7,7 @@ import { provideHttpClient, withInterceptors, withFetch } from '@angular/common/
 import { routes } from './app.routes';
 import { provideClientHydration, withNoHttpTransferCache } from '@angular/platform-browser';
 import { authInterceptor } from './interceptors/auth.interceptor';
+import { unidadeInterceptor } from './interceptors/unidade.interceptor';
 import { authErrorInterceptor } from './interceptors/auth-error.interceptor';
 import { silent404Interceptor } from './interceptors/silent-404.interceptor';
 import { clienteAuthInterceptor } from './interceptors/cliente-auth.interceptor';
@@ -43,6 +44,7 @@ export const appConfig: ApplicationConfig = {
         clienteAuthInterceptor,    // Adiciona token JWT e X-Cliente-Id para clientes
         clienteAuthErrorInterceptor, // Limpa sessão se o cliente não existir mais
         authInterceptor,           // Adiciona token JWT nas requisições (funcionários)
+        unidadeInterceptor,
         authErrorInterceptor,      // Trata erros 401/403 e redireciona para login
         silent404Interceptor,      // Trata 404 silenciosamente para sessões
         retryGetInterceptor        // Por último: os de erro acima só veem a falha depois das novas tentativas
