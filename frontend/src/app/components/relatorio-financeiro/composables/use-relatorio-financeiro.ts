@@ -27,6 +27,7 @@ export function useRelatorioFinanceiro() {
   const pedidoService = inject(PedidoService);
 
   const dataFiltro = signal<string>(new Date().toISOString().split('T')[0]);
+  const unidade = signal<string | undefined>(undefined);
   const estado = signal<EstadoCarregamento>('idle');
   const erro = signal<string | null>(null);
   const pedidos = signal<Pedido[]>([]);
@@ -160,7 +161,8 @@ export function useRelatorioFinanceiro() {
 
     pedidoService
       .listar({
-        dataInicioSessao: data
+        dataInicioSessao: data,
+        unidade: unidade()
       })
       .pipe(
         catchError(error => {
@@ -192,6 +194,12 @@ export function useRelatorioFinanceiro() {
     carregarPedidos();
   };
 
+  const alterarUnidade = (valor: string) => {
+    unidade.set(valor);
+    paginaAtual.set(1);
+    carregarPedidos();
+  };
+
   const irParaPagina = (pagina: number) => {
     const total = pedidosPaginados().totalPaginas;
     if (pagina >= 1 && pagina <= total) {
@@ -203,6 +211,7 @@ export function useRelatorioFinanceiro() {
 
   return {
     dataFiltro,
+    unidade,
     estado,
     erro,
     pedidos,
@@ -215,6 +224,7 @@ export function useRelatorioFinanceiro() {
     resumoPorMeioPagamento,
     carregarPedidos,
     alterarData,
+    alterarUnidade,
     irParaPagina
   };
 }

@@ -29,6 +29,7 @@
           (change)="alterarData($event)"
         />
       </div>
+      <app-seletor-unidade [valor]="unidade()" (mudou)="alterarUnidade($event)" />
     </section>
 
     @if (estaCarregando()) {

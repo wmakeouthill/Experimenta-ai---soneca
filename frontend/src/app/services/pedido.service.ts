@@ -137,6 +137,7 @@ export class PedidoService {
     dataFim?: string;
     sessaoId?: string;
     dataInicioSessao?: string;
+    unidade?: string;
   }): Observable<Pedido[]> {
     let params = new HttpParams();
 
@@ -162,6 +163,10 @@ export class PedidoService {
 
     if (filters.dataInicioSessao) {
       params = params.set('dataInicioSessao', filters.dataInicioSessao);
+    }
+
+    if (filters.unidade) {
+      params = params.set('unidade', filters.unidade);
     }
 
     return this.http.get<Pedido[]>(this.apiUrl, { params });
