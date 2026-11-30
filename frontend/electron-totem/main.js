@@ -6,11 +6,13 @@ const { resolveTefDriver } = require('./tef');
 const { criarResultadoErro } = require('./tef/tef-driver');
 const { criarStoreConfirmacoes } = require('./tef/confirmacoes-pendentes');
 const { imprimir } = require('./print');
+const loja = require('./loja');
 const { criarAtualizador, avisarVersaoAtualizada } = require(app.isPackaged
   ? path.join(process.resourcesPath, 'atualizacao.js')
   : '../electron/atualizacao');
 
 let mainWindow = null;
+let urlTotem = null;
 let atualizador;
 let avisoAtualizacao = null;
 
@@ -80,6 +82,57 @@ function getTotemUrl(isDevelopment) {
   return process.env.TOTEM_PRODUCTION_URL || 'https://experimentaaisoneca.app/autoatendimento';
 }
 
+function arquivoLoja() {
+  return path.join(app.getPath('userData'), 'totem-config.json');
+}
+
+// TOTEM_URL manda e pula a escolha. Sem loja salva, pergunta; null = Cancelar.
+async function resolverUrlInicial() {
+  const base = getTotemUrl(isDevelopmentMode());
+  if (process.env.TOTEM_URL) {
+    return base;
+  }
+
+  const salva = loja.lerLojaSalva(arquivoLoja());
+  if (salva) {
+    return loja.urlComLoja(base, salva);
+  }
+
+  const slug = await loja.perguntarLoja(dialog, null, await loja.buscarLojas(base), null);
+  if (!slug) {
+    return null;
+  }
+  loja.salvarLoja(arquivoLoja(), slug);
+  return loja.urlComLoja(base, slug);
+}
+
+async function trocarLoja() {
+  if (process.env.TOTEM_URL) {
+    await dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      title: 'Loja do totem',
+      message: 'Este totem abre o endereço fixo da variável TOTEM_URL.',
+      detail: 'Para escolher a loja por aqui, apague a variável (README do totem, seção “Loja do totem”).',
+    });
+    return;
+  }
+
+  const base = getTotemUrl(isDevelopmentMode());
+  const atual = loja.lerLojaSalva(arquivoLoja());
+  const slug = await loja.perguntarLoja(dialog, mainWindow, await loja.buscarLojas(base), atual);
+  if (!slug) {
+    return;
+  }
+
+  loja.salvarLoja(arquivoLoja(), slug);
+  // O login guarda a loja no token: sem apagar, o totem seguiria na loja antiga.
+  // Sai da página antes, para o app não regravar login e carrinho que ainda estão em memória.
+  await mainWindow.loadURL('about:blank');
+  await mainWindow.webContents.session.clearStorageData({ storages: ['localstorage'] });
+  urlTotem = loja.urlComLoja(base, slug);
+  await mainWindow.loadURL(urlTotem);
+}
+
 function getMobileUserAgent() {
   return (
     process.env.TOTEM_USER_AGENT ||
@@ -108,7 +161,6 @@ function createWindow() {
   const mobileEmulation = readBoolean('TOTEM_MOBILE_EMULATION_ENABLED', true);
   const width = readNumber('TOTEM_WINDOW_WIDTH', 430);
   const height = readNumber('TOTEM_WINDOW_HEIGHT', 932);
-  const url = getTotemUrl(isDevelopment);
 
   mainWindow = new BrowserWindow({
     width,
@@ -139,7 +191,7 @@ function createWindow() {
     mainWindow.setMenuBarVisibility(false);
   }
 
-  mainWindow.loadURL(url);
+  mainWindow.loadURL(urlTotem);
 
   mainWindow.once('ready-to-show', () => {
     mainWindow.show();
@@ -159,10 +211,18 @@ function createWindow() {
       input.key.toLowerCase() === 'i' && input.control && input.shift && input.type === 'keyDown';
     const isReloadShortcut = input.key.toLowerCase() === 'r' && input.control && input.type === 'keyDown';
     const isFullscreenShortcut = input.key === 'F11' && input.type === 'keyDown';
+    const isLojaShortcut =
+      input.key.toLowerCase() === 'l' && input.control && input.shift && input.type === 'keyDown';
 
     if (isUpdateShortcut) {
       event.preventDefault();
       void atualizador.verificar(true);
+      return;
+    }
+
+    if (isLojaShortcut) {
+      event.preventDefault();
+      trocarLoja().catch(error => console.error('Erro ao trocar a loja do totem:', error));
       return;
     }
 
@@ -233,7 +293,13 @@ loadLocalEnv();
 configureChromiumFlags();
 registerIpcHandlers();
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  urlTotem = await resolverUrlInicial();
+  if (!urlTotem) {
+    app.quit();
+    return;
+  }
+
   atualizador = criarAtualizador({
     app,
     updater: autoUpdater,
@@ -262,6 +328,10 @@ app.whenReady().then(() => {
       createWindow();
     }
   });
+}).catch(error => {
+  console.error('Erro ao abrir o totem:', error);
+  dialog.showErrorBox('Totem', `Não foi possível abrir o totem: ${error.message}`);
+  app.quit();
 });
 
 app.on('window-all-closed', () => {

@@ -31,11 +31,98 @@ npm run dev
 
 ## Variaveis uteis
 
-- `TOTEM_URL`: URL exata carregada pelo totem.
+- `TOTEM_URL`: URL exata carregada pelo totem. Pula a escolha da loja (veja abaixo).
 - `TOTEM_FULLSCREEN_ENABLED`: `true` ou `false`.
 - `TOTEM_KIOSK_ENABLED`: `true` trava mais o app para uso real.
 - `TOTEM_MOBILE_EMULATION_ENABLED`: aplica user-agent mobile, bloqueia selecao de texto e permite arrastar para rolar com mouse.
 - `TOTEM_VIRTUAL_KEYBOARD_ENABLED`: liga/desliga teclado virtual.
+
+## Loja do totem (Apoteose ou Laureano)
+
+Da versão 1.0.6 em diante, o próprio totem guarda a loja. Na primeira abertura ele pergunta “Qual
+loja é este totem?”, com um botão por loja. A escolha fica em
+`%APPDATA%\Experimenta ai do Soneca Totem\totem-config.json`, e o totem abre a tela de login com
+essa loja já marcada no campo Unidade. Cancelar fecha o totem; ele pergunta de novo na próxima
+abertura. A lista de lojas vem do site. Sem internet, aparecem a Praça da Apoteose e a Praça da
+Laureano.
+
+A loja escolhida só vale na tela de login. O usuário TOTEM loga uma vez e o login dura 365 dias. Até
+lá, o totem fica na loja em que logou. Os usuários são os mesmos nas duas lojas.
+
+**Trocar a loja (Ctrl+Shift+L).** Com um teclado ligado e sem venda ou pagamento TEF em curso:
+
+1. Aperte **Ctrl+Shift+L**. A janela mostra a loja atual.
+2. Clique na loja nova. **Cancelar** ou **Esc** não muda nada.
+3. O totem apaga o login e o carrinho em aberto e volta à tela de login. Confira o campo Unidade e
+   entre com o usuário TOTEM.
+
+**Ao atualizar da 1.0.5 ou anterior.** Na primeira abertura depois de instalar, o totem pergunta a
+loja uma vez. Responda a loja da máquina. O login guardado continua, então um totem já logado segue
+na loja do login. Se a resposta for diferente da loja do login, use **Ctrl+Shift+L**.
+
+### Endereço fixo (`TOTEM_URL`)
+
+`TOTEM_URL` define o endereço exato e manda sobre a escolha. Com ela, o totem não pergunta a loja e
+o **Ctrl+Shift+L** só avisa que o endereço é fixo. Ela serve para apontar o totem para outro
+servidor, e para as versões até a 1.0.5, que não têm a escolha. Uma máquina que já tem a variável
+segue com ela depois de atualizar; para passar a escolher pelo totem, apague a variável (abaixo).
+
+O final `?unidade=<slug>` diz qual loja vem marcada no login. Os slugs são `apoteose` (Praça da
+Apoteose) e `laureano` (Praça da Laureano), sempre em minúsculas. Sem slug, o login marca a última
+loja usada naquela máquina; sem essa memória, a Praça da Apoteose. Só o slug não muda a loja de um
+totem logado: para trocar, apague também o login (passo 4).
+
+Passo a passo, na máquina do totem, com um teclado ligado e sem venda ou pagamento TEF em curso:
+
+1. Feche o totem com **Alt+F4**. No modo quiosque não há botão de fechar. Se não fechar, use o
+   Gerenciador de Tarefas (**Ctrl+Shift+Esc**) e finalize “Experimenta ai do Soneca Totem”. Se houver
+   versão baixada, ela instala neste fechamento.
+2. Abra o PowerShell **no mesmo usuário do Windows que roda o totem**, sem “Executar como
+   administrador”. O `setx` grava a variável só para o usuário que o roda. Rode a linha da loja:
+
+   ```powershell
+   setx TOTEM_URL "https://experimentaaisoneca.app/autoatendimento?unidade=apoteose"
+   setx TOTEM_URL "https://experimentaaisoneca.app/autoatendimento?unidade=laureano"
+   ```
+
+   O Windows responde “ÊXITO: o valor especificado foi salvo.”.
+3. Confira o que ficou gravado:
+
+   ```powershell
+   [Environment]::GetEnvironmentVariable('TOTEM_URL', 'User')
+   ```
+
+4. Faça este passo só para trocar a máquina de loja ou para ver a tela de login. Ele apaga o login
+   guardado. Com o totem fechado, rode:
+
+   ```powershell
+   Remove-Item -Recurse -Force "$env:APPDATA\Experimenta ai do Soneca Totem\Local Storage"
+   ```
+
+   Vão embora só o login e um carrinho que tenha ficado aberto. Não apague o resto da pasta. O
+   `.env`, o `totem-config.json` e as `tef-confirmacoes-pendentes` ficam nela.
+5. Abra o totem pelo atalho de sempre (área de trabalho ou menu Iniciar), ou reinicie o Windows. Um
+   PowerShell que já estava aberto antes do `setx` não enxerga a variável. Não abra o totem por ele.
+6. Confira. Se a tela de login aparecer, o campo Unidade tem de vir com a loja certa. Se vier outra
+   loja, o slug está errado: volte ao passo 1. Se o totem abrir direto no cardápio, ele segue na loja
+   do login anterior. Para ter certeza da loja, faça o passo 4.
+
+Erros comuns:
+
+- O `setx` rodou em outro usuário do Windows, ou como administrador com outra conta.
+- O slug tem erro, por exemplo `Apoteose` ou `apotheose`. Não aparece erro: o login só marca a última
+  loja usada, ou a Apoteose.
+
+Para desfazer, rode a linha abaixo e reabra o totem. Na 1.0.6, ele volta a usar a loja escolhida no
+totem (ou pergunta, se nenhuma foi escolhida). Até a 1.0.5, ele abre
+`https://experimentaaisoneca.app/autoatendimento`, sem slug:
+
+```powershell
+[Environment]::SetEnvironmentVariable('TOTEM_URL', $null, 'User')
+```
+
+Uma alternativa ao `setx` é a linha `TOTEM_URL=...` no `.env` de
+`%APPDATA%\Experimenta ai do Soneca Totem\`. Se os dois existirem, vale a variável do Windows.
 
 ## TEF (cartao presencial)
 

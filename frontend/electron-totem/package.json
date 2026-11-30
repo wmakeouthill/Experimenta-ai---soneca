@@ -1,7 +1,7 @@
 {
   "name": "experimenta-ai-soneca-totem",
   "productName": "Experimenta ai do Soneca Totem",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Electron dedicado ao totem de autoatendimento",
   "main": "main.js",
   "private": true,
@@ -9,7 +9,7 @@
     "dev": "node scripts/run-electron.js --dev",
     "start": "node scripts/run-electron.js",
     "test": "node --test",
-    "check": "node --check main.js && node --check print/index.js && node --check preload.js && node --check touch-mode.js && node --check virtual-keyboard.js && node --check scripts/run-electron.js && node --check tef/index.js && node --check tef/tef-driver.js && node --check tef/confirmacoes-pendentes.js && node --check tef/drivers/mock-driver.js && node --check tef/drivers/paygo-driver.js && node --check tef/drivers/auttar-driver.js && node --check scripts/fake-ctfclient.js",
+    "check": "node --check main.js && node --check loja.js && node --check print/index.js && node --check preload.js && node --check touch-mode.js && node --check virtual-keyboard.js && node --check scripts/run-electron.js && node --check tef/index.js && node --check tef/tef-driver.js && node --check tef/confirmacoes-pendentes.js && node --check tef/drivers/mock-driver.js && node --check tef/drivers/paygo-driver.js && node --check tef/drivers/auttar-driver.js && node --check scripts/fake-ctfclient.js",
     "build:release:win": "electron-builder --win nsis --publish never --config.directories.output=dist-update"
   },
   "build": {
@@ -19,6 +19,7 @@
     },
     "files": [
       "main.js",
+      "loja.js",
       "preload.js",
       "touch-mode.js",
       "virtual-keyboard.js",
