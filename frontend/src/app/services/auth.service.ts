@@ -3,16 +3,19 @@ import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { Router } from '@angular/router';
+import { UnidadeResumo } from './unidade.service';
 
 export interface LoginRequest {
   emailOuUsuario: string;
   senha: string;
+  unidadeId?: string;
 }
 
 export interface LoginResponse {
   token: string;
   tipo: string;
   usuario: UsuarioDTO;
+  unidade: UnidadeResumo;
 }
 
 export interface UsuarioDTO {
@@ -48,6 +51,7 @@ export class AuthService {
   private readonly adminUrl = '/api/admin/usuarios';
   
   readonly usuarioAtual = signal<UsuarioDTO | null>(null);
+  readonly unidadeAtual = signal<UnidadeResumo | null>(null);
   readonly estaAutenticado = signal<boolean>(false);
   readonly isAdministrador = signal<boolean>(false);
   readonly isOperador = signal<boolean>(false);
@@ -69,6 +73,7 @@ export class AuthService {
       tap(response => {
         this.salvarToken(response.token);
         this.salvarUsuario(response.usuario);
+        this.salvarUnidade(response.unidade);
         this.atualizarEstado(response.usuario);
       })
     );
@@ -82,7 +87,9 @@ export class AuthService {
   private limparSessao(): void {
     this.removerToken();
     this.removerUsuario();
+    if (this.isBrowser) localStorage.removeItem('unidade');
     this.usuarioAtual.set(null);
+    this.unidadeAtual.set(null);
     this.estaAutenticado.set(false);
     this.isAdministrador.set(false);
     this.isOperador.set(false);
@@ -114,6 +121,16 @@ export class AuthService {
     localStorage.removeItem('usuario');
   }
 
+  private salvarUnidade(unidade: UnidadeResumo | undefined): void {
+    this.unidadeAtual.set(unidade ?? null);
+    if (!this.isBrowser) return;
+    if (unidade) {
+      localStorage.setItem('unidade', JSON.stringify(unidade));
+    } else {
+      localStorage.removeItem('unidade');
+    }
+  }
+
   private carregarUsuarioDoStorage(): void {
     if (!this.isBrowser) return;
     const token = this.getToken();
@@ -128,6 +145,14 @@ export class AuthService {
       try {
         const usuario = JSON.parse(usuarioStr) as UsuarioDTO;
         this.atualizarEstado(usuario);
+        const unidadeStr = localStorage.getItem('unidade');
+        if (unidadeStr) {
+          try {
+            this.unidadeAtual.set(JSON.parse(unidadeStr) as UnidadeResumo);
+          } catch {
+            this.unidadeAtual.set(null);
+          }
+        }
       } catch (e) {
         this.limparSessao();
       }
