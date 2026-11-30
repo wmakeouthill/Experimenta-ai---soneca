@@ -63,6 +63,26 @@ public abstract class IntegracaoBase {
             "configuracao_pagamento",
             "numero_pedido_sequence");
 
+    protected static final List<String> TABELAS_POR_UNIDADE = List.of(
+            "categorias",
+            "produtos",
+            "adicionais",
+            "produtos_adicionais",
+            "itens_estoque",
+            "mesas",
+            "pedidos",
+            "pedidos_pendentes_mesa",
+            "contas_mesa",
+            "sessoes_trabalho",
+            "movimentacoes_caixa",
+            "pagamentos",
+            "configuracao_pagamento",
+            "config_impressora",
+            "config_animacao",
+            "historico_conversas_chat",
+            "cliente_favoritos",
+            "cliente_avaliacoes");
+
     @Autowired
     protected MockMvc mvc;
 

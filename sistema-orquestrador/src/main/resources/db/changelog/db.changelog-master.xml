@@ -166,6 +166,9 @@
     <!-- Migration: Reels promocionais do lobby -->
     <include file="changes/051-add-reels-json-config-animacao.sql" relativeToChangelogFile="true"/>
 
+    <!-- Migration: Cria a tabela de unidades com a Apoteose -->
+    <include file="changes/052-create-unidades.sql" relativeToChangelogFile="true"/>
+
     <!--
     NOTA: O usuário administrador inicial é criado automaticamente via CommandLineRunner
     (UsuarioInicialConfig) na primeira execução da aplicação.
