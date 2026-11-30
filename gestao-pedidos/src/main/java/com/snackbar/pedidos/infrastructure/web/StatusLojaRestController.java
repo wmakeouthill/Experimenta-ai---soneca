@@ -2,6 +2,7 @@ package com.snackbar.pedidos.infrastructure.web;
 
 import java.io.IOException;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+import com.snackbar.kernel.unidade.UnidadeContext;
 import com.snackbar.pedidos.application.dto.SessaoTrabalhoDTO;
 import com.snackbar.pedidos.application.dto.StatusLojaResponse;
 import com.snackbar.pedidos.application.usecases.BuscarSessaoAtivaUseCase;
@@ -36,7 +38,7 @@ import lombok.RequiredArgsConstructor;
 public class StatusLojaRestController {
 
     private final BuscarSessaoAtivaUseCase buscarSessaoAtivaUseCase;
-    private final CopyOnWriteArrayList<SseEmitter> emitters = new CopyOnWriteArrayList<>();
+    private final ConcurrentHashMap<String, CopyOnWriteArrayList<SseEmitter>> emitters = new ConcurrentHashMap<>();
     private final ScheduledExecutorService heartbeatExecutor = Executors.newSingleThreadScheduledExecutor();
 
     {
@@ -60,12 +62,15 @@ public class StatusLojaRestController {
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter stream() {
         SseEmitter emitter = new SseEmitter(0L); // Sem timeout
+        String unidade = UnidadeContext.atual();
+        CopyOnWriteArrayList<SseEmitter> daUnidade = emitters.computeIfAbsent(
+                unidade, id -> new CopyOnWriteArrayList<>());
 
-        emitters.add(emitter);
+        daUnidade.add(emitter);
 
-        emitter.onCompletion(() -> emitters.remove(emitter));
-        emitter.onTimeout(() -> emitters.remove(emitter));
-        emitter.onError(e -> emitters.remove(emitter));
+        emitter.onCompletion(() -> daUnidade.remove(emitter));
+        emitter.onTimeout(() -> daUnidade.remove(emitter));
+        emitter.onError(e -> daUnidade.remove(emitter));
 
         // Envia o status atual imediatamente ao conectar
         try {
@@ -74,26 +79,30 @@ public class StatusLojaRestController {
                     .name("status")
                     .data(status));
         } catch (IOException e) {
-            emitters.remove(emitter);
+            daUnidade.remove(emitter);
         }
 
         return emitter;
     }
 
     /**
-     * Notifica todos os clientes conectados via SSE sobre mudança de status.
+     * Notifica os clientes conectados da unidade atual via SSE sobre mudança de status.
      * Chamado quando uma sessão é aberta, pausada, retomada ou finalizada.
      */
     public void notificarMudancaStatus() {
         StatusLojaResponse status = construirStatusResponse();
-        for (SseEmitter emitter : emitters) {
+        CopyOnWriteArrayList<SseEmitter> daUnidade = emitters.get(UnidadeContext.atual());
+        if (daUnidade == null) {
+            return;
+        }
+        for (SseEmitter emitter : daUnidade) {
             try {
                 emitter.send(SseEmitter.event()
                         .name("status")
                         .data(status));
             } catch (IOException | IllegalStateException e) {
                 // IllegalState: emitter já encerrado; não pode derrubar quem mudou a sessão
-                emitters.remove(emitter);
+                daUnidade.remove(emitter);
             }
         }
     }
@@ -105,25 +114,29 @@ public class StatusLojaRestController {
     @EventListener(ContextClosedEvent.class)
     public void encerrarStreams() {
         heartbeatExecutor.shutdownNow();
-        for (SseEmitter emitter : emitters) {
-            try {
-                emitter.complete();
-            } catch (IllegalStateException e) {
-                // Cliente saiu na mesma hora; não pode impedir de fechar os demais
-                emitters.remove(emitter);
+        for (CopyOnWriteArrayList<SseEmitter> daUnidade : emitters.values()) {
+            for (SseEmitter emitter : daUnidade) {
+                try {
+                    emitter.complete();
+                } catch (IllegalStateException e) {
+                    // Cliente saiu na mesma hora; não pode impedir de fechar os demais
+                    daUnidade.remove(emitter);
+                }
             }
         }
     }
 
     private void enviarHeartbeat() {
-        for (SseEmitter emitter : emitters) {
-            try {
-                emitter.send(SseEmitter.event()
-                        .name("ping")
-                        .data(""));
-            } catch (IOException | IllegalStateException e) {
-                // Exceção que escapa daqui cancela o scheduleAtFixedRate em silêncio
-                emitters.remove(emitter);
+        for (CopyOnWriteArrayList<SseEmitter> daUnidade : emitters.values()) {
+            for (SseEmitter emitter : daUnidade) {
+                try {
+                    emitter.send(SseEmitter.event()
+                            .name("ping")
+                            .data(""));
+                } catch (IOException | IllegalStateException e) {
+                    // Exceção que escapa daqui cancela o scheduleAtFixedRate em silêncio
+                    daUnidade.remove(emitter);
+                }
             }
         }
     }

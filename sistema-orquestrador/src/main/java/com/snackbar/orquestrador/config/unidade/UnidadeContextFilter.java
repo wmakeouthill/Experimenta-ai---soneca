@@ -70,6 +70,11 @@ public class UnidadeContextFilter extends OncePerRequestFilter {
         }
 
         String header = request.getHeader(HEADER_UNIDADE);
+        if (header == null
+                && "GET".equals(request.getMethod())
+                && "/api/public/status-loja/stream".equals(caminho)) {
+            header = request.getParameter(PARAM_UNIDADE);
+        }
         if (header != null) {
             return definirSeAtiva(response, header);
         }
