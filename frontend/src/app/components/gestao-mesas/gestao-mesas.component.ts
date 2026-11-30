@@ -11,6 +11,7 @@ import {
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { Mesa } from '../../services/mesa.service';
+import { AuthService } from '../../services/auth.service';
 import { useMesas } from './composables/use-mesas';
 import { CartaoMesa, imprimirCartoesMesa, qrDataUrl } from './utils/cartao-mesa.util';
 
@@ -26,6 +27,7 @@ export class GestaoMesasComponent implements OnInit {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
   private readonly fb = inject(FormBuilder);
+  private readonly authService = inject(AuthService);
 
   readonly mesasComposable = useMesas();
 
@@ -58,7 +60,8 @@ export class GestaoMesasComponent implements OnInit {
   get urlAutoAtendimento(): string {
     if (!this.isBrowser) return '';
     const baseUrl = window.location.origin;
-    return `${baseUrl}/autoatendimento`;
+    const unidade = this.authService.unidadeAtual();
+    return `${baseUrl}/autoatendimento${unidade ? `?unidade=${encodeURIComponent(unidade.slug)}` : ''}`;
   }
 
   constructor() {

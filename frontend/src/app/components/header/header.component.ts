@@ -14,6 +14,7 @@ export class HeaderComponent {
   private readonly authService = inject(AuthService);
   
   readonly usuarioAtual = this.authService.usuarioAtual;
+  readonly unidadeAtual = this.authService.unidadeAtual;
   readonly estaAutenticado = this.authService.estaAutenticado;
   readonly isAdministrador = this.authService.isAdministrador;
 
