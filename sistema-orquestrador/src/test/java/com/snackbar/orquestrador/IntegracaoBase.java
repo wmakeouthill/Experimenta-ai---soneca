@@ -110,9 +110,13 @@ public abstract class IntegracaoBase {
     }
 
     protected String loginAdminNa(String unidadeId) throws Exception {
+        return loginNa("admin@snackbar.com", "admin123", unidadeId);
+    }
+
+    protected String loginNa(String emailOuUsuario, String senha, String unidadeId) throws Exception {
         return chamar(post("/api/auth/login"), null, json.writeValueAsString(Map.of(
-                "emailOuUsuario", "admin@snackbar.com",
-                "senha", "admin123",
+                "emailOuUsuario", emailOuUsuario,
+                "senha", senha,
                 "unidadeId", unidadeId)), 200).path("token").asText();
     }
 
@@ -212,6 +216,14 @@ public abstract class IntegracaoBase {
         jdbc.update("DELETE FROM config_impressora WHERE unidade_id = ?", UNIDADE_TESTE_ID);
         jdbc.update("DELETE FROM configuracao_pagamento WHERE unidade_id = ?", UNIDADE_TESTE_ID);
         jdbc.update("DELETE FROM unidades WHERE id = ?", UNIDADE_TESTE_ID);
+        // As três tabelas ficam preservadas, e a Laureano volta ao estado do 056.
+        jdbc.update("DELETE FROM config_impressora WHERE unidade_id = ?", LAUREANO_ID);
+        jdbc.update("DELETE FROM config_animacao WHERE unidade_id = ?", LAUREANO_ID);
+        jdbc.update(
+                "UPDATE configuracao_pagamento SET pix_totem_ativo = FALSE, cartao_totem_ativo = FALSE, "
+                        + "pix_mesa_ativo = FALSE, cartao_mesa_ativo = FALSE, modo_mesa = 'PRE_PAGO' "
+                        + "WHERE unidade_id = ?",
+                LAUREANO_ID);
     }
 
     private JsonNode autenticar(String emailOuUsuario, String senha) throws Exception {
