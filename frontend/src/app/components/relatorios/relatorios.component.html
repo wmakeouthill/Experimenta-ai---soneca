@@ -43,6 +43,8 @@
         }
       </div>
 
+      <app-seletor-unidade [valor]="filtro().unidade" (mudou)="alterarUnidade($event)" />
+
       <div class="granularidades">
         @for (opcao of granularidades; track opcao.id) {
           <button

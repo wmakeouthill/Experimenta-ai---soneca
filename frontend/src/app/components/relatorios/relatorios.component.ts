@@ -11,6 +11,7 @@ import { PedidosPorHorarioChartComponent } from './charts/pedidos-por-horario-ch
 import { QuantidadePorCategoriaChartComponent } from './charts/quantidade-por-categoria-chart/quantidade-por-categoria-chart.component';
 import { VendasPorClienteChartComponent } from './charts/vendas-por-cliente-chart/vendas-por-cliente-chart.component';
 import { MeiosPagamentoChartComponent } from './charts/meios-pagamento-chart/meios-pagamento-chart.component';
+import { SeletorUnidadeComponent } from '../shared/seletor-unidade/seletor-unidade.component';
 
 interface GranularidadeOption {
   id: GranularidadeTempo;
@@ -31,7 +32,8 @@ interface GranularidadeOption {
     VendasPorHorarioChartComponent,
     PedidosPorHorarioChartComponent,
     VendasPorClienteChartComponent,
-    MeiosPagamentoChartComponent
+    MeiosPagamentoChartComponent,
+    SeletorUnidadeComponent
   ],
   templateUrl: './relatorios.component.html',
   styleUrl: './relatorios.component.css',
@@ -78,6 +80,10 @@ export class RelatoriosComponent {
 
   alterarGranularidade(granularidade: GranularidadeTempo): void {
     this.store.alterarGranularidade(granularidade);
+  }
+
+  alterarUnidade(unidade: string): void {
+    this.store.alterarUnidade(unidade);
   }
 
   alterarData(event: Event): void {
