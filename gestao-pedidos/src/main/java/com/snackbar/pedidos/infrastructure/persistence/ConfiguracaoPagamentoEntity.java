@@ -26,8 +26,6 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class ConfiguracaoPagamentoEntity {
 
-    public static final String ID_DEFAULT = "DEFAULT";
-
     @Id
     @Column(length = 36)
     private String id;
