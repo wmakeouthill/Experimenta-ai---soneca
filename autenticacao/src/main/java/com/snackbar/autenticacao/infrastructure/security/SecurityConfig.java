@@ -81,6 +81,7 @@ public class SecurityConfig {
                         .requestMatchers(PUBLIC_MESA_PATTERN).permitAll()
                         // Endpoint público de status da loja (sessão de trabalho)
                         .requestMatchers(PUBLIC_STATUS_LOJA_PATTERN).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/public/unidades").permitAll()
                         // Endpoints públicos de autenticação de cliente (login, Google OAuth)
                         .requestMatchers(PUBLIC_CLIENTE_AUTH_PATTERN).permitAll()
                         .requestMatchers(STONE_PIX_WEBHOOK_PATH).permitAll()

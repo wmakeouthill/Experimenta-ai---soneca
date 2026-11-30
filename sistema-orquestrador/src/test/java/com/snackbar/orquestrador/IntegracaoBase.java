@@ -84,6 +84,8 @@ public abstract class IntegracaoBase {
             "cliente_favoritos",
             "cliente_avaliacoes");
 
+    protected static final String UNIDADE_TESTE_ID = "00000000-0000-0000-0000-0000000000fe";
+
     @Autowired
     protected MockMvc mvc;
 
@@ -145,6 +147,12 @@ public abstract class IntegracaoBase {
         return new MesaCriada(idDe(resposta), textoObrigatorio(resposta, "qrCodeToken"));
     }
 
+    protected void criarUnidadeTeste(boolean ativa) {
+        jdbc.update(
+                "INSERT INTO unidades (id, slug, nome, ativa) VALUES (?, ?, ?, ?)",
+                UNIDADE_TESTE_ID, "teste", "Unidade Teste", ativa);
+    }
+
     protected record MesaCriada(String id, String token) {
     }
 
@@ -174,6 +182,10 @@ public abstract class IntegracaoBase {
             }
             return null;
         });
+        jdbc.update("DELETE FROM config_animacao WHERE unidade_id = ?", UNIDADE_TESTE_ID);
+        jdbc.update("DELETE FROM config_impressora WHERE unidade_id = ?", UNIDADE_TESTE_ID);
+        jdbc.update("DELETE FROM configuracao_pagamento WHERE unidade_id = ?", UNIDADE_TESTE_ID);
+        jdbc.update("DELETE FROM unidades WHERE id = ?", UNIDADE_TESTE_ID);
     }
 
     private JsonNode autenticar(String emailOuUsuario, String senha) throws Exception {
