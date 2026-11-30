@@ -3,6 +3,8 @@ import { inject, Injectable, NgZone } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { catchError, map, retry } from 'rxjs/operators';
 import { ConexaoStatus } from '../interceptors/retry-get.interceptor';
+import { AuthService } from './auth.service';
+import { UnidadeService } from './unidade.service';
 
 /**
  * Status possíveis da loja para pedidos.
@@ -36,6 +38,8 @@ export class StatusLojaService {
   private readonly http = inject(HttpClient);
   private readonly zone = inject(NgZone);
   private readonly conexao = inject(ConexaoStatus);
+  private readonly unidadeService = inject(UnidadeService);
+  private readonly authService = inject(AuthService);
   private readonly apiUrl = '/api/public/status-loja';
 
   /**
@@ -62,7 +66,9 @@ export class StatusLojaService {
    */
   conectarStream(): Observable<StatusLojaResponse> {
     return new Observable<StatusLojaResponse>(observer => {
-      const eventSource = new EventSource(`${this.apiUrl}/stream`);
+      const unidade = this.unidadeService.daMesa() ?? this.authService.unidadeAtual()?.id;
+      const url = `${this.apiUrl}/stream${unidade ? `?unidade=${encodeURIComponent(unidade)}` : ''}`;
+      const eventSource = new EventSource(url);
 
       // Listener para status (mudança real)
       eventSource.addEventListener('status', (event: MessageEvent) => {
