@@ -127,6 +127,14 @@ export function useRelatorios() {
     carregarRelatorios();
   };
 
+  const alterarUnidade = (unidade: string) => {
+    if (filtro().unidade === unidade) {
+      return;
+    }
+    filtro.update(valor => ({ ...valor, unidade }));
+    carregarRelatorios();
+  };
+
   const alterarDataReferencia = (data: string) => {
     if (!data) {
       return;
@@ -166,6 +174,7 @@ export function useRelatorios() {
     possuiDados,
     carregarRelatorios,
     alterarGranularidade,
+    alterarUnidade,
     alterarDataReferencia,
     alterarDataFim
   };

@@ -79,6 +79,9 @@ export class RelatoriosService {
     if (filtro.dataFim) {
       params = params.set('dataFim', filtro.dataFim);
     }
+    if (filtro.unidade) {
+      params = params.set('unidade', filtro.unidade);
+    }
     return params;
   }
 }

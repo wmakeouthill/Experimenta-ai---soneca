@@ -7,11 +7,12 @@ import { FormatoUtil } from '../../utils/formato.util';
 import { MeioPagamento, StatusPedido } from '../../services/pedido.service';
 import { TooltipItensComponent } from './components/tooltip-itens/tooltip-itens.component';
 import { TooltipMeiosPagamentoComponent } from './components/tooltip-meios-pagamento/tooltip-meios-pagamento.component';
+import { SeletorUnidadeComponent } from '../shared/seletor-unidade/seletor-unidade.component';
 
 @Component({
   selector: 'app-relatorio-financeiro',
   standalone: true,
-  imports: [CommonModule, RouterModule, TooltipItensComponent, TooltipMeiosPagamentoComponent],
+  imports: [CommonModule, RouterModule, TooltipItensComponent, TooltipMeiosPagamentoComponent, SeletorUnidadeComponent],
   templateUrl: './relatorio-financeiro.component.html',
   styleUrl: './relatorio-financeiro.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -25,6 +26,8 @@ export class RelatorioFinanceiroComponent implements OnInit {
   @ViewChild('tabelaPedidos', { static: false }) tabelaPedidosRef?: ElementRef<HTMLElement>;
 
   readonly dataFiltro = this.store.dataFiltro;
+  readonly unidade = this.store.unidade;
+  readonly alterarUnidade = this.store.alterarUnidade;
   readonly estado = this.store.estado;
   readonly erro = this.store.erro;
   readonly pedidos = this.store.pedidosPaginados;

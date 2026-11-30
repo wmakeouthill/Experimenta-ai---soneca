@@ -3,6 +3,11 @@ package com.snackbar.orquestrador.unidade;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+
+import static com.snackbar.kernel.unidade.Unidades.APOTEOSE_ID;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -50,6 +55,22 @@ class RelatoriosPorUnidadeIntegrationTest extends IntegracaoBase {
                 .andExpect(jsonPath("$[0].valorTotal").value(25.0)).andExpect(jsonPath("$[0].quantidadePedidos").value(1));
         consultar(url + "&unidade=todas", adm).andExpect(jsonPath("$[0].valorTotal").value(65.0))
                 .andExpect(jsonPath("$[0].quantidadePedidos").value(2));
+    }
+
+    @Test
+    void porUnidadeSoNoTodas() throws Exception {
+        String url = "/api/relatorios/vendas/clientes?" + periodo;
+        consultar(url + "&unidade=todas", adm)
+                .andExpect(jsonPath("$[0].porUnidade.length()").value(2))
+                .andExpect(jsonPath("$[0].porUnidade[0].unidadeId").value(APOTEOSE_ID))
+                .andExpect(jsonPath("$[0].porUnidade[0].unidadeNome").value("Praça da Apoteose"))
+                .andExpect(jsonPath("$[0].porUnidade[0].quantidadePedidos").value(1))
+                .andExpect(jsonPath("$[0].porUnidade[0].valorTotal").value(25.0))
+                .andExpect(jsonPath("$[0].porUnidade[1].unidadeId").value(UNIDADE_TESTE_ID))
+                .andExpect(jsonPath("$[0].porUnidade[1].unidadeNome").value("Unidade Teste"))
+                .andExpect(jsonPath("$[0].porUnidade[1].quantidadePedidos").value(1))
+                .andExpect(jsonPath("$[0].porUnidade[1].valorTotal").value(40.0));
+        consultar(url, adm).andExpect(content().string(not(containsString("porUnidade"))));
     }
 
     @Test

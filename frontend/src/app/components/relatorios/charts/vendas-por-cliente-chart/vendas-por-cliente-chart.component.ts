@@ -19,6 +19,12 @@ import {
   renderizarChart
 } from '../../../../utils/chart.util';
 
+export function linhasPorUnidade(cliente: DistribuicaoClientes | undefined): string[] {
+  return cliente?.porUnidade?.map(({ unidadeNome, quantidadePedidos, valorTotal }) =>
+    `${unidadeNome}: ${quantidadePedidos} ${quantidadePedidos === 1 ? 'pedido' : 'pedidos'} · ${formatarValor(valorTotal)}`
+  ) ?? [];
+}
+
 @Component({
   selector: 'app-vendas-por-cliente-chart',
   standalone: true,
@@ -90,7 +96,8 @@ export class VendasPorClienteChartComponent {
             label: (context) => {
               const valor = context.parsed.x ?? context.parsed;
               return `Faturamento: ${formatarValor(Number(valor))}`;
-            }
+            },
+            afterLabel: (context) => linhasPorUnidade(dados[context.dataIndex])
           }
         }
       },

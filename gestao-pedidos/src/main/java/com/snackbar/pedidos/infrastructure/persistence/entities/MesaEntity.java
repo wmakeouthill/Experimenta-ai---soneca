@@ -25,7 +25,7 @@ public class MesaEntity implements Persistable<String> {
     @Column(name = "unidade_id", nullable = false, updatable = false, length = 36)
     private String unidadeId;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     private Integer numero;
 
     @Column(nullable = false, length = 100)

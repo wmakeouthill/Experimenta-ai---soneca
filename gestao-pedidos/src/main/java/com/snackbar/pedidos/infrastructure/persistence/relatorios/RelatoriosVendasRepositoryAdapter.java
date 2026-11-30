@@ -2,6 +2,7 @@ package com.snackbar.pedidos.infrastructure.persistence.relatorios;
 
 import com.snackbar.kernel.unidade.UnidadeContext;
 import com.snackbar.pedidos.application.dtos.relatorios.CategoriaVendasResumoDTO;
+import com.snackbar.pedidos.application.dtos.relatorios.ClienteNaUnidadeDTO;
 import com.snackbar.pedidos.application.dtos.relatorios.DistribuicaoClientesDTO;
 import com.snackbar.pedidos.application.dtos.relatorios.DistribuicaoHorariaDTO;
 import com.snackbar.pedidos.application.dtos.relatorios.DistribuicaoMeioPagamentoDTO;
@@ -24,6 +25,8 @@ import java.math.RoundingMode;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 @Component
 @RequiredArgsConstructor
@@ -294,7 +297,27 @@ public class RelatoriosVendasRepositoryAdapter implements RelatoriosVendasPort {
         Query query = entityManager.createNativeQuery(sql);
         configurarIntervalo(query, filtro);
         query.setMaxResults(Math.max(limite, 1));
-        return RelatorioResultMapper.clientes(query.getResultList());
+        List<?> registros = query.getResultList();
+        Map<List<String>, List<ClienteNaUnidadeDTO>> porCliente = null;
+        if (UnidadeContext.isRaiz()) {
+            List<?> clientes = registros.stream().map(Object[].class::cast).map(registro -> registro[0])
+                    .filter(Objects::nonNull).distinct().toList();
+            porCliente = Map.of();
+            if (!clientes.isEmpty()) {
+                String sqlPorUnidade = "SELECT p.cliente_id, p.cliente_nome, u.id, u.nome, COUNT(*), SUM(p.valor_total) " +
+                        "FROM pedidos p LEFT JOIN sessoes_trabalho st ON st.id = p.sessao_id " +
+                        "JOIN unidades u ON u.id = p.unidade_id " +
+                        "WHERE " + DATA_BASE_EXPR + " >= :inicio AND " + DATA_BASE_EXPR + " < :fim " +
+                        "AND p.status <> 'CANCELADO' " + FILTRO_UNIDADE +
+                        "AND p.cliente_id IN (:clientes) " +
+                        "GROUP BY p.cliente_id, p.cliente_nome, u.id, u.nome ORDER BY u.nome";
+                Query queryPorUnidade = entityManager.createNativeQuery(sqlPorUnidade);
+                configurarIntervalo(queryPorUnidade, filtro);
+                queryPorUnidade.setParameter("clientes", clientes);
+                porCliente = RelatorioResultMapper.clientesPorUnidade(queryPorUnidade.getResultList());
+            }
+        }
+        return RelatorioResultMapper.clientes(registros, porCliente);
     }
 
     @Override

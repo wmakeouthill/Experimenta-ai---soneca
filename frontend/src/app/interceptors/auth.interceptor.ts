@@ -1,4 +1,6 @@
 import { HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { UnidadeService } from '../services/unidade.service';
 
 /**
  * Interceptor que adiciona o token JWT e o ID do usuário em todas as requisições HTTP
@@ -6,6 +8,7 @@ import { HttpInterceptorFn } from '@angular/common/http';
  * O ID do usuário é adicionado no header X-Usuario-Id
  *
  * NOTA: Não adiciona token em requisições para servidor local do Electron (portas específicas)
+ * NOTA: Não adiciona o Authorization de funcionário enquanto há unidade de mesa ativa
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   // Não adiciona token em requisições para servidor local do Electron
@@ -35,10 +38,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     const tokenLimpo = token.trim();
 
     if (tokenLimpo) {
-      // Prepara os headers
-      const headers: Record<string, string> = {
-        Authorization: `Bearer ${tokenLimpo}`
-      };
+      // Mesa ativa: não anexa o Authorization de funcionário.
+      const headers: Record<string, string> = {};
+      if (inject(UnidadeService).daMesa() === null) {
+        headers['Authorization'] = `Bearer ${tokenLimpo}`;
+      }
 
       // Adiciona X-Usuario-Id se tiver usuário logado
       if (usuarioStr) {
@@ -52,12 +56,16 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         }
       }
 
+      if (Object.keys(headers).length === 0) {
+        return next(req);
+      }
+
       const cloned = req.clone({
         setHeaders: headers
       });
 
       // Log apenas em desenvolvimento para debug
-      if (process.env['NODE_ENV'] !== 'production') {
+      if (headers['Authorization'] && process.env['NODE_ENV'] !== 'production') {
         console.debug('Token JWT adicionado à requisição:', req.url);
       }
 

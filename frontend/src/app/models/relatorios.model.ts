@@ -4,6 +4,7 @@ export interface FiltroRelatorioTemporal {
   granularidade: GranularidadeTempo;
   dataReferencia: string; // ISO date string (start of period)
   dataFim?: string; // optional explicit end
+  unidade?: string;
 }
 
 export interface EvolucaoVendasPonto {
@@ -46,11 +47,19 @@ export interface PedidosPorHorario {
   valorTotal: number;
 }
 
+export interface ClienteNaUnidade {
+  unidadeId: string;
+  unidadeNome: string;
+  quantidadePedidos: number;
+  valorTotal: number;
+}
+
 export interface DistribuicaoClientes {
   clienteId: string;
   clienteNome: string;
   valorTotal: number;
   quantidadePedidos: number;
+  porUnidade?: ClienteNaUnidade[];
 }
 
 export interface DistribuicaoMeioPagamento {

@@ -178,6 +178,9 @@
     <!-- Migration: Torna a configuração de pagamento única por unidade -->
     <include file="changes/055-config-pagamento-por-unidade.sql" relativeToChangelogFile="true"/>
 
+    <include file="changes/056-insert-unidade-laureano.sql" relativeToChangelogFile="true"/>
+    <include file="changes/057-drop-default-unidade-id.sql" relativeToChangelogFile="true"/>
+
     <!--
     NOTA: O usuário administrador inicial é criado automaticamente via CommandLineRunner
     (UsuarioInicialConfig) na primeira execução da aplicação.

@@ -24,10 +24,13 @@ class UnidadesPublicasIntegrationTest extends IntegracaoBase {
 
         mvc.perform(get("/api/public/unidades"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].id").value(Unidades.APOTEOSE_ID))
                 .andExpect(jsonPath("$[0].slug").value("apoteose"))
-                .andExpect(jsonPath("$[0].nome").value("Praça da Apoteose"));
+                .andExpect(jsonPath("$[0].nome").value("Praça da Apoteose"))
+                .andExpect(jsonPath("$[1].id").value(LAUREANO_ID))
+                .andExpect(jsonPath("$[1].slug").value("laureano"))
+                .andExpect(jsonPath("$[1].nome").value("Praça da Laureano"));
     }
 
     @Test
