@@ -224,6 +224,8 @@ A 2D.2, o deploy e a implantação preenchem esta seção.
   - Banco: 056 = 2, 057 = 18, `column_default` = 0; `unidades` com `apoteose` e `laureano`, as duas ativas.
   - Contagens: antes iguais às do Registro da fase 1, nas 18 tabelas, todas só da Apoteose. Depois, as 17 tabelas iguais e só da Apoteose; `configuracao_pagamento` com 2 linhas (1 da Apoteose).
   - Automático: ok. `GET /api/public/unidades` com as duas lojas; `status-loja` ABERTA na Apoteose e FECHADA na Laureano; `/login/` e `/autoatendimento?unidade=apoteose` 200.
-  - Smoke humano da Apoteose: **pendente**. A loja do totem da Apoteose também segue **pendente**: Electron 1.0.6 publicado e “Praça da Apoteose” respondida na primeira abertura.
+  - Smoke humano da Apoteose: **pendente**. A loja do totem da Apoteose também segue **pendente**: 1.0.6 instalada e “Praça da Apoteose” respondida na primeira abertura.
+- Electron Totem 1.0.6, com a escolha da loja e o Ctrl+Shift+L: publicado em 2026-11-30, 12:14 BRT, pelo agente sob ordem do dono, a partir de `e209bdd`. O build foi assinado com o mesmo certificado das versões anteriores, e o `loja.js` foi conferido no `app.asar`. O feed `updates/totem/latest.yml` saiu de 1.0.5 para 1.0.6. Pelo HTTPS, o instalador e o blockmap respondem 200, com o mesmo tamanho do build local. Instalação nos totens: **pendente**.
+  - Balcão: segue na 1.0.7, com feed de 2026-10-01. O Electron do balcão não muda desde `058ed4f`, e a fase 2 chegou a ele pelo deploy web. Não há release nova.
 - Implantação da Laureano: data, responsável, cardápio, impressora, mesas, máquinas, pedido de teste, meios: **pendente**.
 - Rollback, se houver: motivo, horário, imagem usada e resultado: **pendente**.
