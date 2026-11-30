@@ -90,7 +90,7 @@ gunzip -c "$DUMP" | docker exec -i ensaio-mysql sh -c 'exec mysql -uroot -p"$MYS
    ```
 
    - [ ] `GET /api/public/unidades` retorna só a Apoteose.
-   - [ ] O QR da mesa do passo 4 retorna 404.
+   - [ ] O QR da mesa do passo 4 dá 404 em `GET /api/public/mesa/<token>`, e a página mostra “Mesa não encontrada ou indisponível”. O pedido por ele não entra: 404 sem `X-Unidade` e 400 com o id da Laureano. O `GET /api/public/mesa/<token>/cardapio` continua 200, porque a rota da mesa resolve a unidade pelo token e só expõe o cardápio público.
    - [ ] Um pedido de balcão na Apoteose retorna 2xx. O `unidade_id` é `00000000-0000-0000-0000-000000000001`. Isso prova que a fase 1 grava a coluna sem o `DEFAULT`.
 
 6. Ao terminar, remova os containers com os volumes, que guardam os dados reais, e apague o dump local, após conferir que `DUMP` aponta para a cópia fora do repositório. Registre a data e “dump apagado”.
@@ -205,7 +205,7 @@ Na VPS, em `~/snackbar`, com ordem explícita, nesta ordem:
 
    - O login da Apoteose volta a não ter o campo Unidade.
    - Os dados da Laureano ficam guardados.
-   - Os QR dela dão 404.
+   - Os QR dela abrem “Mesa não encontrada ou indisponível” e não aceitam pedido.
 
 3. A `056` e a `057` ficam no banco. A imagem da fase 1 grava a coluna, e o ensaio prova isso.
 
@@ -221,12 +221,12 @@ Restaurar o dump de `backups/` é o último recurso, só se o banco corromper. E
 
 A 2D.2, o deploy e a implantação preenchem esta seção.
 
-- Ensaio: data, responsável, imagem da branch, `<tag da fase 1>`: **pendente**.
-- Contagens antes de migrar, `total = apoteose` nas 18 tabelas: **pendente**.
-- Conferências do banco (056 = 2, 057 = 18, `column_default` = 0, contagem depois): **pendente**.
-- Implantação ensaiada (unidades, cópia do cardápio, mesa, pedido): **pendente**.
-- Rollback ensaiado (só a Apoteose, QR 404, pedido com `00000000-0000-0000-0000-000000000001`): **pendente**.
-- Dump apagado: **pendente**.
+- Ensaio: 2026-11-30, local, executado pelo agente sob ordem do dono, com um dump novo da VPS (`mysqldump --single-transaction`, só leitura) guardado fora do repositório. Produção ainda na `051`. O banco passou pela imagem da fase 1, `branch-b3fbc71` (local), que aplicou 052–055 (23 changesets). Imagem da branch `branch-139f554`, com o código do `HEAD` `5297309`; depois dela só mudou documentação. `<tag da fase 1>` do ensaio: `branch-b3fbc71`.
+- Contagens antes de migrar: `total = apoteose` nas 18 tabelas, iguais às do Registro da fase 1 (2071 pedidos).
+- Conferências do banco: 056 = 2, 057 = 18, `column_default` = 0, nenhum ERROR no log. Contagem depois: 17 tabelas iguais e só da Apoteose; `configuracao_pagamento` com 2 linhas, 1 de cada unidade, criada pela 056.
+- Implantação ensaiada: `GET /api/public/unidades` com as duas lojas e `/login` com o campo Unidade, sem erro no console. Cópia do cardápio 201 (11 categorias, 69 produtos, 13 adicionais), mesmas contagens nas duas unidades. Preço editado na Laureano sem mudar o da Apoteose. Mesa nova da Laureano com o cardápio dela (69 produtos, nenhum da Apoteose). Sessão aberta, pedido de balcão 201, visível só no painel da Laureano, com `unidade_id` `00000000-0000-0000-0000-000000000002`.
+- Rollback ensaiado com a imagem da fase 1 e a Laureano inativa: nenhum changeset novo; `GET /api/public/unidades` só com a Apoteose; o QR da Laureano dá 404 na mesa, e o pedido por ele dá 404 sem header e 400 com `X-Unidade`, sem pendente criado; o JSON do cardápio dela segue 200. Pedido de balcão na Apoteose 201 com `00000000-0000-0000-0000-000000000001`. A imagem da branch com a Laureano inativa responde igual, sem changeset novo.
+- Dump apagado em 2026-11-30, junto com os containers e volumes do ensaio.
 - Deploy: data, responsável, commit, `<tag da fase 1>` anotada antes do deploy, backup, contagens antes e depois, smoke: **pendente**.
 - Implantação da Laureano: data, responsável, cardápio, impressora, mesas, máquinas, pedido de teste, meios: **pendente**.
 - Rollback, se houver: motivo, horário, imagem usada e resultado: **pendente**.
