@@ -24,8 +24,8 @@ public interface HistoricoConversaChatJpaRepository extends JpaRepository<Histor
     /**
      * Busca as últimas N conversas de um cliente.
      */
-    @Query(value = "SELECT * FROM historico_conversas_chat WHERE cliente_id = :clienteId ORDER BY data_ultima_mensagem DESC LIMIT :limite", nativeQuery = true)
-    List<HistoricoConversaChatEntity> findTopNByClienteId(@Param("clienteId") String clienteId, @Param("limite") int limite);
+    @Query(value = "SELECT * FROM historico_conversas_chat WHERE cliente_id = :clienteId AND unidade_id = :unidade ORDER BY data_ultima_mensagem DESC LIMIT :limite", nativeQuery = true)
+    List<HistoricoConversaChatEntity> findTopNByClienteId(@Param("clienteId") String clienteId, @Param("unidade") String unidade, @Param("limite") int limite);
     
     /**
      * Conta quantas conversas um cliente tem.
@@ -39,16 +39,18 @@ public interface HistoricoConversaChatJpaRepository extends JpaRepository<Histor
     @Query(value = """
         DELETE FROM historico_conversas_chat 
         WHERE cliente_id = :clienteId 
+        AND unidade_id = :unidade
         AND id NOT IN (
             SELECT id FROM (
                 SELECT id FROM historico_conversas_chat 
                 WHERE cliente_id = :clienteId 
+                AND unidade_id = :unidade
                 ORDER BY data_ultima_mensagem DESC 
                 LIMIT :manter
             ) AS subquery
         )
         """, nativeQuery = true)
-    void deleteOldestByClienteId(@Param("clienteId") String clienteId, @Param("manter") int manter);
+    void deleteOldestByClienteId(@Param("clienteId") String clienteId, @Param("unidade") String unidade, @Param("manter") int manter);
     
     /**
      * Verifica se uma conversa pertence a um cliente específico.

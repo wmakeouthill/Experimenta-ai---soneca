@@ -9,6 +9,7 @@ import com.snackbar.chatia.application.dto.MensagemConversaDTO;
 import com.snackbar.chatia.application.dto.SalvarConversaDTO;
 import com.snackbar.chatia.infrastructure.persistence.entity.HistoricoConversaChatEntity;
 import com.snackbar.chatia.infrastructure.persistence.repository.HistoricoConversaChatJpaRepository;
+import com.snackbar.kernel.unidade.UnidadeContext;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,7 +41,7 @@ public class HistoricoConversaChatService {
     public List<ConversaSalvaDTO> listarConversas(String clienteId) {
         log.info("Listando conversas do cliente: {}", clienteId);
         
-        List<HistoricoConversaChatEntity> entities = repository.findTopNByClienteId(clienteId, MAX_CONVERSAS_POR_CLIENTE);
+        List<HistoricoConversaChatEntity> entities = repository.findTopNByClienteId(clienteId, UnidadeContext.atual(), MAX_CONVERSAS_POR_CLIENTE);
         
         return entities.stream()
             .map(this::toDTO)
@@ -119,7 +120,7 @@ public class HistoricoConversaChatService {
         long total = repository.countByClienteId(clienteId);
         if (total > MAX_CONVERSAS_POR_CLIENTE) {
             log.info("Cliente {} tem {} conversas, removendo as mais antigas", clienteId, total);
-            repository.deleteOldestByClienteId(clienteId, MAX_CONVERSAS_POR_CLIENTE);
+            repository.deleteOldestByClienteId(clienteId, UnidadeContext.atual(), MAX_CONVERSAS_POR_CLIENTE);
         }
     }
     
