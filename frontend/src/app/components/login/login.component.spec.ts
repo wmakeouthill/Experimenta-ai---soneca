@@ -1,5 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { PLATFORM_ID } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { LoginComponent } from './login.component';
@@ -86,5 +87,29 @@ describe('LoginComponent - unidade', () => {
     const request = submeter();
     expect(request.request.body.unidadeId).toBeUndefined();
     request.flush({ token: 'token', tipo: 'Bearer', usuario: { id: '1', nome: 'Operador', email: 'operador@example.com', role: 'OPERADOR', descricaoRole: 'Operador', ativo: true }, unidade: apo });
+  });
+});
+
+describe('LoginComponent - servidor', () => {
+  it('não busca unidades durante a renderização no servidor', async () => {
+    await TestBed.configureTestingModule({
+      imports: [LoginComponent],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: PLATFORM_ID, useValue: 'server' },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParams: {} } } }
+      ]
+    }).compileComponents();
+
+    const http = TestBed.inject(HttpTestingController);
+    const fixture = TestBed.createComponent(LoginComponent);
+    fixture.detectChanges();
+
+    http.expectNone('/api/public/unidades');
+    expect(fixture.componentInstance.unidades()).toEqual([]);
+    expect(fixture.nativeElement.querySelector('#unidade')).toBeNull();
+    http.verify();
   });
 });

@@ -1,5 +1,5 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -13,6 +13,7 @@ import { escolherUnidadeInicial, UnidadeResumo, UnidadeService } from '../../ser
   styleUrl: './login.component.css'
 })
 export class LoginComponent implements OnInit {
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly authService = inject(AuthService);
   private readonly unidadeService = inject(UnidadeService);
   private readonly router = inject(Router);
@@ -37,6 +38,8 @@ export class LoginComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (!this.isBrowser) return;
+
     const queryParams = this.route.snapshot.queryParams;
     const slugUrl = queryParams['unidade'] ||
       (queryParams['returnUrl'] ? this.router.parseUrl(queryParams['returnUrl']).queryParams['unidade'] : undefined);
