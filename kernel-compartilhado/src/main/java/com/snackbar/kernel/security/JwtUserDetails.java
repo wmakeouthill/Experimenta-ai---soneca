@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 public class JwtUserDetails {
     private final String email;
     private final String id;
+    private final String unidadeId;
 
     @Override
     public String toString() {

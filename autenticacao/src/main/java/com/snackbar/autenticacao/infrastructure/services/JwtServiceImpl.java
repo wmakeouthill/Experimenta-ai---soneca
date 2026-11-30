@@ -3,6 +3,7 @@ package com.snackbar.autenticacao.infrastructure.services;
 import com.snackbar.autenticacao.domain.entities.Usuario;
 import com.snackbar.autenticacao.domain.services.JwtService;
 import com.snackbar.autenticacao.infrastructure.config.JwtProperties;
+import com.snackbar.kernel.unidade.UnidadeResumo;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -22,7 +23,7 @@ public class JwtServiceImpl implements JwtService {
     private final JwtProperties jwtProperties;
 
     @Override
-    public String gerarToken(Usuario usuario) {
+    public String gerarToken(Usuario usuario, UnidadeResumo unidade) {
         Instant agora = Instant.now();
         long validadeSegundos = usuario.getRole().isTotem()
                 ? jwtProperties.getExpirationTotem()
@@ -34,10 +35,17 @@ public class JwtServiceImpl implements JwtService {
                 .claim("id", usuario.getId())
                 .claim("nome", usuario.getNome())
                 .claim("role", usuario.getRole().getAuthority())
+                .claim("unidade", unidade.id())
+                .claim("unidadeNome", unidade.nome())
                 .issuedAt(Date.from(agora))
                 .expiration(Date.from(expiracao))
                 .signWith(getSecretKey())
                 .compact();
+    }
+
+    @Override
+    public String extrairUnidade(String token) {
+        return extrairClaims(token).get("unidade", String.class);
     }
 
     @Override

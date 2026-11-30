@@ -107,6 +107,13 @@ public abstract class IntegracaoBase {
         return login("admin@snackbar.com", "admin123");
     }
 
+    protected String loginAdminNa(String unidadeId) throws Exception {
+        return chamar(post("/api/auth/login"), null, json.writeValueAsString(Map.of(
+                "emailOuUsuario", "admin@snackbar.com",
+                "senha", "admin123",
+                "unidadeId", unidadeId)), 200).path("token").asText();
+    }
+
     protected String login(String emailOuUsuario, String senha) throws Exception {
         return autenticar(emailOuUsuario, senha).path("token").asText();
     }

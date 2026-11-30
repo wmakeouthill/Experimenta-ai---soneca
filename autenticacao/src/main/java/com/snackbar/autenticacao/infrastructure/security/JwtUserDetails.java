@@ -8,6 +8,6 @@ package com.snackbar.autenticacao.infrastructure.security;
 @Deprecated
 public class JwtUserDetails extends com.snackbar.kernel.security.JwtUserDetails {
     public JwtUserDetails(String email, String id) {
-        super(email, id);
+        super(email, id, null);
     }
 }
