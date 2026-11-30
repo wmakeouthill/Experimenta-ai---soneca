@@ -48,7 +48,7 @@ public class CopiarCardapioUseCase {
             throw new ValidationException("Unidade de origem inválida");
         }
         // shortcut: duas cópias simultâneas para o mesmo destino podem duplicar o cardápio; lock por unidade se virar problema
-        if (!produtos.buscarTodos().isEmpty() || !adicionais.buscarTodos().isEmpty()) {
+        if (!produtos.buscarTodos().isEmpty()) {
             throw new ConflitoException("A unidade já tem cardápio");
         }
 

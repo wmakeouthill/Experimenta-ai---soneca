@@ -72,6 +72,17 @@ class CopiarCardapioIntegrationTest extends IntegracaoBase {
     }
 
     @Test
+    void copiaQuandoDestinoSoTemAdicionais() throws Exception {
+        chamar(post("/api/adicionais"), t, Map.of("nome", "Queijo", "descricao", "", "preco", 3.00, "categoria", "Lanches"), 201);
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM adicionais WHERE unidade_id = ?", Integer.class, UNIDADE_TESTE_ID));
+        assertEquals(0, jdbc.queryForObject("SELECT COUNT(*) FROM produtos WHERE unidade_id = ?", Integer.class, UNIDADE_TESTE_ID));
+        JsonNode resultado = copiar(t, Map.of("unidadeOrigemId", APOTEOSE_ID), 201);
+        assertEquals(2, resultado.path("produtos").asInt());
+        assertEquals(2, jdbc.queryForObject("SELECT COUNT(*) FROM produtos WHERE unidade_id = ?", Integer.class, UNIDADE_TESTE_ID));
+        assertEquals(2, jdbc.queryForObject("SELECT COUNT(*) FROM adicionais WHERE unidade_id = ?", Integer.class, UNIDADE_TESTE_ID));
+    }
+
+    @Test
     void recusaOrigemInvalida() throws Exception {
         copiar(t, Map.of("unidadeOrigemId", "nao-existe"), 400);
         copiar(t, Map.of("unidadeOrigemId", UNIDADE_TESTE_ID), 400);
