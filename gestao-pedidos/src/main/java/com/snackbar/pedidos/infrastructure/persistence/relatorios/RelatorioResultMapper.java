@@ -1,6 +1,7 @@
 package com.snackbar.pedidos.infrastructure.persistence.relatorios;
 
 import com.snackbar.pedidos.application.dtos.relatorios.CategoriaVendasResumoDTO;
+import com.snackbar.pedidos.application.dtos.relatorios.ClienteNaUnidadeDTO;
 import com.snackbar.pedidos.application.dtos.relatorios.DistribuicaoClientesDTO;
 import com.snackbar.pedidos.application.dtos.relatorios.DistribuicaoHorariaDTO;
 import com.snackbar.pedidos.application.dtos.relatorios.DistribuicaoMeioPagamentoDTO;
@@ -10,7 +11,9 @@ import com.snackbar.pedidos.application.dtos.relatorios.QuantidadePorCategoriaDT
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 final class RelatorioResultMapper {
 
@@ -69,15 +72,28 @@ final class RelatorioResultMapper {
                 .toList();
     }
 
-    static List<DistribuicaoClientesDTO> clientes(List<?> registros) {
+    static List<DistribuicaoClientesDTO> clientes(List<?> registros, Map<List<String>, List<ClienteNaUnidadeDTO>> porCliente) {
         return registros.stream()
                 .map(Object[].class::cast)
                 .map(registro -> new DistribuicaoClientesDTO(
                         Objects.toString(registro[0], ""),
                         Objects.toString(registro[1], "Cliente"),
                         toDecimal(registro[2]).doubleValue(),
-                        toLong(registro[3])))
+                        toLong(registro[3]),
+                        porCliente == null ? null : porCliente.getOrDefault(chaveCliente(registro), List.of())))
                 .toList();
+    }
+
+    static Map<List<String>, List<ClienteNaUnidadeDTO>> clientesPorUnidade(List<?> registros) {
+        return registros.stream().map(Object[].class::cast).collect(Collectors.groupingBy(
+                RelatorioResultMapper::chaveCliente,
+                Collectors.mapping(registro -> new ClienteNaUnidadeDTO(
+                        Objects.toString(registro[2], ""), Objects.toString(registro[3], ""),
+                        toLong(registro[4]), toDecimal(registro[5]).doubleValue()), Collectors.toList())));
+    }
+
+    private static List<String> chaveCliente(Object[] registro) {
+        return List.of(Objects.toString(registro[0], ""), Objects.toString(registro[1], ""));
     }
 
     static List<DistribuicaoMeioPagamentoDTO> meiosPagamento(List<?> registros) {
