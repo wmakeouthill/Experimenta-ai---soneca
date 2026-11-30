@@ -1,12 +1,15 @@
 package com.snackbar.orquestrador.migracao;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DuplicateKeyException;
 
 import com.snackbar.orquestrador.IntegracaoBase;
 
@@ -122,5 +125,106 @@ class MigracoesUnidadeIntegrationTest extends IntegracaoBase {
             }
         }
         assertThat(falhas).isEmpty();
+    }
+
+    @Test
+    void numeroDeMesaENomeDeEstoqueSaoUnicosPorUnidade() {
+        assertIndiceUnico("mesas", "uq_mesas_unidade_numero", "unidade_id", "numero");
+        assertIndiceAusente("mesas", "numero");
+        assertIndiceUnico("itens_estoque", "uq_itens_estoque_unidade_nome", "unidade_id", "nome");
+        assertIndiceAusente("itens_estoque", "idx_itens_estoque_nome_unique");
+        assertIndiceUnico("mesas", "qr_code_token", "qr_code_token");
+    }
+
+    @Test
+    void mesmaMesaPodeExistirEmDuasUnidadesNuncaDuasVezesNaMesma() {
+        String unidadeTeste = "00000000-0000-0000-0000-0000000000ff";
+        String mesaApoteose = "00000000-0000-0000-0000-000000000071";
+        String mesaTeste = "00000000-0000-0000-0000-000000000072";
+        String mesaRepetida = "00000000-0000-0000-0000-000000000073";
+        try {
+            jdbc.update(
+                    "INSERT INTO unidades (id, slug, nome, ativa) VALUES (?, 'teste-1a', 'Teste 1A', TRUE)",
+                    unidadeTeste);
+            assertThatCode(() -> inserirMesa(mesaApoteose, "token-mesa-apoteose-7", APOTEOSE))
+                    .doesNotThrowAnyException();
+            assertThatCode(() -> inserirMesa(mesaTeste, "token-mesa-teste-7", unidadeTeste))
+                    .doesNotThrowAnyException();
+            assertThatThrownBy(() -> inserirMesa(mesaRepetida, "token-mesa-apoteose-7b", APOTEOSE))
+                    .isInstanceOf(DuplicateKeyException.class);
+        } finally {
+            jdbc.update("DELETE FROM mesas WHERE id IN (?, ?, ?)", mesaApoteose, mesaTeste, mesaRepetida);
+            jdbc.update("DELETE FROM unidades WHERE id = ?", unidadeTeste);
+        }
+    }
+
+    @Test
+    void configDePagamentoEUmaPorUnidadeEAAtualFicaComAApoteose() {
+        Integer tamanho = jdbc.queryForObject(
+                "SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.columns "
+                        + "WHERE table_schema = DATABASE() AND table_name = 'configuracao_pagamento' "
+                        + "AND column_name = 'id'",
+                Integer.class);
+        assertThat(tamanho).isEqualTo(36);
+        assertIndiceUnico("configuracao_pagamento", "uq_configuracao_pagamento_unidade", "unidade_id");
+
+        List<Map<String, Object>> linhas = jdbc.queryForList(
+                "SELECT unidade_id FROM configuracao_pagamento WHERE id = 'DEFAULT'");
+        assertThat(linhas).hasSize(1);
+        assertThat(linhas.get(0)).containsEntry("unidade_id", APOTEOSE);
+    }
+
+    @Test
+    void configDeImpressoraEAnimacaoContinuamAceitandoVariasLinhas() {
+        for (String tabela : List.of("config_impressora", "config_animacao")) {
+            Integer unicos = jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM information_schema.statistics "
+                            + "WHERE table_schema = DATABASE() AND table_name = ? "
+                            + "AND column_name = 'unidade_id' AND non_unique = 0",
+                    Integer.class,
+                    tabela);
+            assertThat(unicos).isZero();
+        }
+    }
+
+    private void inserirMesa(String id, String qrCodeToken, String unidadeId) {
+        jdbc.update(
+                "INSERT INTO mesas "
+                        + "(id, numero, nome, qr_code_token, ativa, created_at, updated_at, piso, unidade_id) "
+                        + "VALUES (?, 7, 'Mesa 7', ?, TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'TERREO', ?)",
+                id,
+                qrCodeToken,
+                unidadeId);
+    }
+
+    private void assertIndiceUnico(String tabela, String indice, String... colunas) {
+        List<Map<String, Object>> linhas = jdbc.queryForList(
+                "SELECT NON_UNIQUE, SEQ_IN_INDEX, COLUMN_NAME FROM information_schema.statistics "
+                        + "WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ? "
+                        + "ORDER BY SEQ_IN_INDEX",
+                tabela,
+                indice);
+        assertThat(linhas).hasSize(colunas.length);
+        for (int i = 0; i < colunas.length; i++) {
+            Map<String, Object> linha = linhas.get(i);
+            assertThat(inteiro(linha.get("NON_UNIQUE"))).isZero();
+            assertThat(inteiro(linha.get("SEQ_IN_INDEX"))).isEqualTo(i + 1);
+            assertThat(linha).containsEntry("COLUMN_NAME", colunas[i]);
+        }
+    }
+
+    private void assertIndiceAusente(String tabela, String indice) {
+        Integer quantidade = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM information_schema.statistics "
+                        + "WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ?",
+                Integer.class,
+                tabela,
+                indice);
+        assertThat(quantidade).isZero();
+    }
+
+    private static int inteiro(Object valor) {
+        assertThat(valor).isInstanceOf(Number.class);
+        return ((Number) valor).intValue();
     }
 }
