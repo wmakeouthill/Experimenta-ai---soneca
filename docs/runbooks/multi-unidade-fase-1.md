@@ -154,5 +154,9 @@ Não desfaz a migração: a fase 1 é compatível com o código anterior, compat
   - Rollback para `prod-9dd4ffa`: ok, health 200 e pedido de balcão 201 com `00000000-0000-0000-0000-000000000001`. Ao voltar para a branch, o Liquibase não reaplicou nenhum changeset.
   - Suítes e caracterização: diff da pasta `caracterizacao` contra `c16c8cb` vazio. Frontend com karma 97/97 e `ng build` ok. Backend: `mvn test` inteiro em `b3fbc71` com BUILD SUCCESS, 258 testes, 0 falhas, 0 erros e 0 ignorados.
   - Dump apagado em 2026-11-30, junto com os containers do ensaio.
-- Deploy: data, responsável, commit, backup, contagens antes e depois e resultado do smoke: **pendente**.
-- Rollback, se houver: motivo, horário e resultado: **pendente**.
+- Deploy: 2026-11-30, 11:29 BRT, com a loja fechada, executado pelo agente sob ordem do dono via `.\deploy-vps.ps1 -Vps deploy@<ip>`. Produção saiu de `9dd4ffa` para `9944218`; as imagens anteriores ficaram como `:anterior`. Backup em `backups/2026-11-30_112917/snackbar_db.sql.gz`. Migrações 052–055 aplicadas (23 changesets, último `055-config-pagamento-por-unidade`), backend e frontend healthy, nenhum ERROR no log.
+  - Contagens: antes iguais às do ensaio, nas 18 tabelas, porque não houve pedido desde o dump; depois `total antes = total depois = apoteose` em todas.
+  - Automático: ok. `GET /api/public/unidades` retorna só Praça da Apoteose; `status-loja` ABERTA.
+  - Smoke humano de cinco minutos: não feito na fase 1. O dono mandou seguir direto para a fase 2, cujo smoke da Apoteose cobre os mesmos itens.
+  - Pegadinha: o `multi-unidade-contagem.sql` vindo de checkout no Windows tem CRLF e o `sed` gera `antes.sql` e `depois.sql` vazios. Rode `sed -i 's/\r$//' multi-unidade-contagem.sql` na VPS antes de separar.
+- Rollback: não acionado.
