@@ -83,7 +83,7 @@ gunzip -c "$DUMP" | docker exec -i ensaio-mysql sh -c 'exec mysql -uroot -p"$MYS
 5. Ao terminar, remova os containers do ensaio e apague o dump local, após conferir que `DUMP` aponta para a cópia fora do repositório. Registre a data e “dump apagado”.
 
    ```bash
-   docker rm -f ensaio-backend ensaio-mysql
+   docker rm -f -v ensaio-backend ensaio-mysql
    rm -- "$DUMP"
    ```
 
