@@ -7,8 +7,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DuplicateKeyException;
 
 import com.snackbar.orquestrador.IntegracaoBase;
@@ -18,20 +20,26 @@ class MigracoesUnidadeIntegrationTest extends IntegracaoBase {
     private static final String APOTEOSE = "00000000-0000-0000-0000-000000000001";
 
     @Test
-    void unidadesTemSoAApoteose() {
+    void unidadesSaoApoteoseELaureano() {
         List<Map<String, Object>> linhas = jdbc.queryForList(
-                "SELECT id, slug, nome, ativa FROM unidades");
+                "SELECT id, slug, nome, ativa FROM unidades WHERE id IN (?, ?) ORDER BY slug",
+                APOTEOSE, LAUREANO_ID);
 
-        assertThat(linhas).hasSize(1);
+        assertThat(linhas).hasSize(2);
         assertThat(linhas.get(0))
                 .containsEntry("id", APOTEOSE)
                 .containsEntry("slug", "apoteose")
                 .containsEntry("nome", "Praça da Apoteose")
                 .containsEntry("ativa", Boolean.TRUE);
+        assertThat(linhas.get(1))
+                .containsEntry("id", LAUREANO_ID)
+                .containsEntry("slug", "laureano")
+                .containsEntry("nome", "Praça da Laureano")
+                .containsEntry("ativa", Boolean.TRUE);
     }
 
     @Test
-    void todaTabelaPorUnidadeTemUnidadeIdObrigatorioComDefaultApoteose() {
+    void todaTabelaPorUnidadeTemUnidadeIdObrigatorioSemDefault() {
         List<String> falhas = new ArrayList<>();
         for (String tabela : TABELAS_POR_UNIDADE) {
             List<Map<String, Object>> colunas = jdbc.queryForList(
@@ -47,7 +55,7 @@ class MigracoesUnidadeIntegrationTest extends IntegracaoBase {
             Object tamanho = coluna.get("CHARACTER_MAXIMUM_LENGTH");
             boolean tamanho36 = tamanho instanceof Number && ((Number) tamanho).intValue() == 36;
             if (!"NO".equals(coluna.get("IS_NULLABLE"))
-                    || !APOTEOSE.equals(coluna.get("COLUMN_DEFAULT"))
+                    || coluna.get("COLUMN_DEFAULT") != null
                     || !tamanho36
                     || !"utf8mb4_unicode_ci".equals(coluna.get("COLLATION_NAME"))) {
                 falhas.add(tabela);
@@ -96,9 +104,9 @@ class MigracoesUnidadeIntegrationTest extends IntegracaoBase {
             }
             Integer total = jdbc.queryForObject("SELECT COUNT(*) FROM " + tabela, Integer.class);
             Integer fora = jdbc.queryForObject(
-                    "SELECT COUNT(*) FROM " + tabela + " WHERE unidade_id <> ?",
+                    "SELECT COUNT(*) FROM " + tabela + " WHERE unidade_id NOT IN (?, ?)",
                     Integer.class,
-                    APOTEOSE);
+                    APOTEOSE, LAUREANO_ID);
             if (total == null || total < 1 || fora == null || fora != 0) {
                 falhas.add(tabela);
             }
@@ -185,6 +193,28 @@ class MigracoesUnidadeIntegrationTest extends IntegracaoBase {
                     tabela);
             assertThat(unicos).isZero();
         }
+    }
+
+    @Test
+    void laureanoTemConfigDePagamentoDesligada() {
+        List<Map<String, Object>> linhas = jdbc.queryForList(
+                "SELECT id, pix_totem_ativo, cartao_totem_ativo, pix_mesa_ativo, cartao_mesa_ativo, modo_mesa "
+                        + "FROM configuracao_pagamento WHERE unidade_id = ?", LAUREANO_ID);
+        assertThat(linhas).hasSize(1);
+        assertThat(linhas.get(0))
+                .containsEntry("id", LAUREANO_ID)
+                .containsEntry("pix_totem_ativo", false)
+                .containsEntry("cartao_totem_ativo", false)
+                .containsEntry("pix_mesa_ativo", false)
+                .containsEntry("cartao_mesa_ativo", false)
+                .containsEntry("modo_mesa", "PRE_PAGO");
+    }
+
+    @Test
+    void insertSemUnidadeIdFalha() {
+        assertThatThrownBy(() -> jdbc.update(
+                "INSERT INTO categorias (id, nome, ativa, created_at, updated_at) VALUES (?, 'X', TRUE, NOW(), NOW())",
+                UUID.randomUUID().toString())).isInstanceOf(DataAccessException.class);
     }
 
     private void inserirMesa(String id, String qrCodeToken, String unidadeId) {

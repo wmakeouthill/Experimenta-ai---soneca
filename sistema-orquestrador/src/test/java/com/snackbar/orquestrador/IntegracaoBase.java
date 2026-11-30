@@ -86,6 +86,7 @@ public abstract class IntegracaoBase {
             "cliente_avaliacoes");
 
     protected static final String UNIDADE_TESTE_ID = "00000000-0000-0000-0000-0000000000fe";
+    protected static final String LAUREANO_ID = "00000000-0000-0000-0000-000000000002";
 
     @Autowired
     protected MockMvc mvc;
